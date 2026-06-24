@@ -1,0 +1,154 @@
+<div class="app">
+  <div id="status" class="status"></div>
+
+  <header class="header">
+    <div class="title-block">
+      <h1>Bitcoin DCA &amp; Performance</h1>
+      <p>Alle Käufe, Durchschnittskurs, Gewinn/Verlust und Verlauf seit deinem ersten Kauf.</p>
+      <div class="chips">
+        <div class="chip"><span class="icon">⚡</span> Lokales Ein-Datei-Dashboard</div>
+        <div class="chip"><span class="icon">🟠</span> Käufe im Chart</div>
+        <div class="chip"><span class="icon">🧭</span> Hover/Touch wie Stocks</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="refreshButton">
+        <span class="icon">🔁</span><span>Aktualisieren</span>
+      </button>
+
+      <div class="manual-row">
+        <div class="manual-label">Falls APIs nicht gehen: Kurs manuell setzen (EUR/BTC)</div>
+        <div class="manual-controls">
+          <input
+            class="manual-input"
+            type="number"
+            id="manualPrice"
+            step="0.01"
+            placeholder="z.B. 95000"
+          />
+          <button class="btn btn-small" id="applyManual">Setzen</button>
+        </div>
+        <div class="manual-hint" id="manualHint">Wird nur genutzt, wenn du ihn setzt.</div>
+      </div>
+
+      <div id="lastUpdated">Noch nicht aktualisiert.</div>
+    </div>
+  </header>
+
+  <main>
+    <section class="grid">
+      <article class="card">
+        <div class="card-header">
+          <div class="card-title">Portfolio Snapshot</div>
+          <div class="badge" id="priceSource">Kurs wird geladen…</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Aktueller BTC-Kurs</div>
+            <div class="stat-value" id="currentPrice">–</div>
+            <div class="stat-sub" id="priceHint">Versuche, Live-Daten zu laden…</div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Bestand &amp; Einstand</div>
+            <div class="stat-value" id="totalBtc">–</div>
+            <div class="stat-sub">
+              Investiert: <span id="totalInvested">–</span><br />
+              Ø Einstieg: <span id="avgPrice">–</span>
+            </div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Gewinn / Verlust</div>
+            <div class="stat-value">
+              <span id="plValue">–</span>
+              <span id="plPercent"></span>
+            </div>
+          </div>
+
+          <div class="stat">
+            <div class="stat-label">Portfoliowert</div>
+            <div class="stat-value stat-value-large" id="portfolioValueBig">–</div>
+          </div>
+
+          <div class="stat stat-wide">
+            <div class="stat-label">Steuerfrei nach 366 Tagen (FIFO-Anteil)</div>
+            <div class="stat-value">
+              <span id="taxFreeBtc">–</span>
+              <span style="opacity: 0.7">•</span>
+              <span id="taxFreeValue">–</span>
+            </div>
+            <div class="stat-sub" id="taxFreeHint">
+              Berechnet aus deinen Käufen: Haltedauer ≥ 366 Tage. (Ohne Verkäufe.)
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card trades-card">
+        <div class="card-header">
+          <div class="card-title">Deine Käufe</div>
+          <div class="badge">JSON</div>
+        </div>
+
+        <div class="table-wrap">
+          <div class="scroll-y">
+            <table>
+              <thead>
+                <tr>
+                  <th>Datum</th>
+                  <th>BTC-Menge</th>
+                  <th>Euro</th>
+                  <th>Einstiegskurs</th>
+                  <th>Notiz</th>
+                </tr>
+              </thead>
+              <tbody id="tradesBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card" id="chartCard">
+      <div class="card-header">
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <div class="card-title">Entwicklung seit dem ersten Kauf</div>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-dot"></span> Portfolio-Wert</div>
+            <div class="legend-item"><span class="legend-line"></span> Investiert</div>
+            <div class="legend-item"><span class="legend-trade"></span> Käufe</div>
+            <div class="legend-item" style="opacity: 0.85">Zoom: Mausrad / Pinch</div>
+          </div>
+        </div>
+
+        <div class="range" id="rangeControls" aria-label="Zeitraum wählen">
+          <button class="rbtn" data-range="30">1M</button>
+          <button class="rbtn" data-range="90">3M</button>
+          <button class="rbtn" data-range="365">1Y</button>
+          <button class="rbtn" data-range="1825">5Y</button>
+          <button class="rbtn active" data-range="all">ALL</button>
+          <button class="rbtn" data-range="reset">Reset</button>
+        </div>
+      </div>
+
+      <canvas id="portfolioCanvas"></canvas>
+      <div class="chart-vline" id="chartVLine"></div>
+      <div class="chart-xdot" id="chartXDot"></div>
+      <div class="chart-tooltip" id="chartTooltip"></div>
+      <div class="chart-marker" id="chartMarker"></div>
+    </section>
+
+    <section class="footer">
+      <span>ℹ️ Live-Preis: CoinGecko → Coinbase → CryptoCompare → letzter Kurs → manuell.</span>
+      <span
+        >Historie: CryptoCompare (multi-year) → Fallback CoinGecko (1Y). Chart startet immer beim 1.
+        Kauf.</span
+      >
+    </section>
+  </main>
+</div>
+
+<router-outlet />
