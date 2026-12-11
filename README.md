@@ -6,38 +6,9 @@ A minimalist **Bitcoin dashboard** for real-time analysis of market data via var
 
 ## 🏗 Built with
 
-[![angular](https://skillicons.dev/icons?i=angular)](https://angular.dev/)
 [![html](https://skillicons.dev/icons?i=html)](https://developer.mozilla.org/de/docs/Web/HTML)
 [![css](https://skillicons.dev/icons?i=css)](https://developer.mozilla.org/de/docs/Web/CSS)
 [![js](https://skillicons.dev/icons?i=js)](https://developer.mozilla.org/de/docs/Web/JavaScript)
-
-### Node version 22.23.0
-
-## Usage
-
-### Installation
-
-Make sure to install dependencies:
-
-```bash
-pnpm install
-```
-
-### Development
-
-Start the development server on `http://localhost:4200`:
-
-```bash
-pnpm start
-```
-
-### Production
-
-Build the application for production:
-
-```bash
-pnpm build
-```
 
 ## License
 
