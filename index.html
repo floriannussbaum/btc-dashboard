@@ -1,2197 +1,2561 @@
 <!doctype html>
 <html lang="de">
   <head>
-    <meta charset="UTF-8" />
-    <title>Bitcoin DCA Dashboard</title>
-    <base href="/" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content="noindex, nofollow" />
-
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex, nofollow, noarchive" />
+    <meta name="theme-color" content="#111312" />
+    <title>Bitcoin Dashboard</title>
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
     <link rel="icon" type="image/png" href="favicon.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icon-apple.png" />
-    <style>
-      :root {
-        --bg: #050816;
-        --bg2: #0b1020;
-        --card: #11172b;
-        --accent: #00e5a0;
-        --accent-warn: #ff5c7a;
-        --text: #f5f5fa;
-        --muted: #8b90a4;
-        --border: #272c42;
-        --radius: 16px;
-        --shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
-        --trade-dot: #ff9f0a;
-      }
 
+    <style>
+      /* Grundlayout und Typografie */
       * {
         box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        font-family:
-          system-ui,
-          -apple-system,
-          BlinkMacSystemFont,
-          "SF Pro Text",
+      }
+
+      .brand-symbol {
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #ff9f0a;
+        color: white;
+        font: bold 23px/1 system-ui;
+        transform: rotate(14deg);
+      }
+
+      :root {
+        color-scheme: dark;
+        font:
+          16px/1.5 "Inter",
           "Segoe UI",
+          system-ui,
           sans-serif;
+        color: #f4f4ef;
+        background: #101211;
+        --line: #343834;
+        --muted: #b0b5ac;
+        --orange: #ffab55;
+        --panel: #191c19;
+        font-variant-numeric: tabular-nums;
       }
 
       body {
-        background: radial-gradient(circle at top, #222b55 0, #050816 55%);
-        color: var(--text);
-        min-height: 100vh;
-        padding: 24px;
-        overscroll-behavior: none;
-        -webkit-text-size-adjust: 100%;
+        margin: 0;
       }
 
-      .app {
-        max-width: 1100px;
-        margin: 0 auto;
+      .wrap {
+        width: min(1180px, calc(100% - 88px));
+        margin-inline: auto;
       }
 
-      .header {
+      header {
+        border-bottom: 1px solid var(--line);
+        background: #151715;
+      }
+
+      .bar,
+      .brand,
+      .tools,
+      .panel-head,
+      .chart-toolbar,
+      .legend,
+      .legend span,
+      .performance,
+      .paging,
+      .form-row,
+      .market-heading {
         display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: 12px;
-        margin-bottom: 18px;
-      }
-
-      .title-block h1 {
-        font-size: 2.2rem;
-        letter-spacing: 0.03em;
-      }
-      .title-block p {
-        margin-top: 4px;
-        font-size: 1rem;
-        color: var(--muted);
-      }
-
-      .chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-top: 8px;
-      }
-      .chip {
-        padding: 3px 10px;
-        border-radius: 999px;
-        background: rgba(0, 229, 160, 0.13);
-        border: 1px solid rgba(0, 229, 160, 0.4);
-        color: var(--accent);
-        font-size: 0.75rem;
-        display: inline-flex;
         align-items: center;
-        gap: 6px;
-        user-select: none;
-      }
-      .chip span.icon {
-        font-size: 0.9rem;
       }
 
-      .controls {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 8px;
-        font-size: 0.78rem;
+      .bar,
+      .panel-head,
+      .paging {
+        justify-content: space-between;
+      }
+
+      .bar {
+        min-height: 74px;
+        gap: 12px;
+      }
+
+      .brand,
+      .tools,
+      .market-heading {
+        gap: 12px;
+      }
+
+      h1,
+      h2,
+      h3,
+      p,
+      dl,
+      dd {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 19px;
+        letter-spacing: -0.7px;
+        font-weight: 650;
+      }
+
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.8px;
+        font-weight: 610;
+      }
+
+      h3 {
+        font-size: 16px;
+        margin-bottom: 8px;
+      }
+
+      .tools > span,
+      .sub,
+      small,
+      .paging,
+      dt,
+      label,
+      .performance span {
         color: var(--muted);
+        font-size: 13px;
       }
 
-      .btn {
-        border: none;
-        border-radius: 999px;
-        padding: 8px 14px;
-        background: linear-gradient(135deg, #00e5a0, #32ffe4);
-        color: #020408;
-        font-size: 0.8rem;
-        font-weight: 600;
+      .tools > span {
+        font-size: 12px;
+      }
+
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+
+      button,
+      select {
+        background: #242824;
+        border: 1px solid #444a42;
+        border-radius: 6px;
+        min-height: 40px;
+        padding: 7px 13px;
+        font-size: 13px;
+        font-weight: 550;
         cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        box-shadow: 0 10px 26px rgba(0, 229, 160, 0.45);
-        transition:
-          transform 0.12s ease,
-          box-shadow 0.12s ease,
-          filter 0.12s ease;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .btn-small {
-        padding: 5px 10px;
-        font-size: 0.75rem;
-        box-shadow: none;
       }
 
-      .btn:hover {
-        transform: translateY(-1px);
-        filter: brightness(1.05);
-        box-shadow: 0 15px 35px rgba(0, 229, 160, 0.6);
-      }
-      .btn:active {
-        transform: translateY(0);
-        box-shadow: 0 8px 20px rgba(0, 229, 160, 0.35);
+      button:hover,
+      select:hover {
+        background: #343932;
       }
 
-      .grid {
-        display: grid;
-        grid-template-columns: 1.2fr 1fr;
-        gap: 16px;
-        margin-bottom: 16px;
-      }
-      @media (max-width: 880px) {
-        .grid {
-          grid-template-columns: 1fr;
-        }
-        .controls {
-          align-items: flex-start;
-        }
+      button:disabled {
+        opacity: 0.42;
+        cursor: default;
       }
 
-      .card {
-        background:
-          radial-gradient(
-              circle at top,
-              rgba(0, 229, 160, 0.18),
-              transparent 55%
-            )
-            no-repeat,
-          linear-gradient(145deg, #0b1023, #050816);
-        border-radius: var(--radius);
-        border: 1px solid var(--border);
-        padding: 16px 16px 14px;
-        box-shadow: var(--shadow);
-        position: relative;
-        overflow: hidden;
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      input:focus-visible,
+      canvas:focus-visible,
+      a:focus-visible {
+        outline: 2px solid var(--orange);
+        outline-offset: 3px;
       }
 
-      .card-header {
+      #refresh {
         display: flex;
-        justify-content: space-between;
         align-items: center;
-        margin-bottom: 10px;
-        gap: 10px;
-        flex-wrap: wrap;
+        gap: 8px;
       }
 
-      .card-title {
-        font-size: 0.9rem;
-        text-transform: uppercase;
-        letter-spacing: 0.12em;
-        color: var(--muted);
+      .skip {
+        position: absolute;
+        left: 8px;
+        top: -80px;
+        background: #fff;
+        color: #111;
+        z-index: 5;
+        padding: 8px;
       }
 
-      .badge {
-        font-size: 0.75rem;
-        padding: 3px 9px;
-        border-radius: 999px;
-        background: rgba(5, 7, 16, 0.9);
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        color: var(--muted);
-        user-select: none;
+      .skip:focus {
+        top: 8px;
       }
 
-      .stat-row {
+      main {
+        padding: 42px 0 56px;
+      }
+
+      /* Portfolioübersicht */
+      .overview {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        grid-template-columns: 1fr minmax(220px, 29%);
+        gap: 30px;
+        align-items: center;
+      }
+
+      .eyebrow {
+        font-size: 15px;
+        letter-spacing: 0.1px;
+        color: #c1c6bd;
+      }
+
+      .total {
+        font-weight: 550;
+        letter-spacing: -0.06em;
+        line-height: 1.19;
+        font-size: clamp(38px, 5.1vw, 75px);
+        margin: 7px 0 8px;
+        overflow-wrap: anywhere;
+      }
+
+      .performance {
         gap: 12px;
-      }
-      @media (max-width: 640px) {
-        .stat-row {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      .stat {
-        border-radius: 13px;
-        background: #11172b;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        padding: 9px 10px;
-      }
-      .stat-wide {
-        grid-column: 1 / -1;
-      }
-
-      .stat-label {
-        font-size: 0.8rem;
-        color: var(--muted);
-        margin-bottom: 2px;
-      }
-      .stat-value {
-        font-size: 1.05rem;
-        font-weight: 600;
-        display: flex;
-        align-items: baseline;
-        gap: 6px;
         flex-wrap: wrap;
       }
-      .stat-value-large {
-        font-size: 1.6rem;
-        font-weight: 700;
+
+      .performance strong {
+        font-size: 16px;
+        font-weight: 600;
       }
-      .stat-sub {
-        font-size: 0.76rem;
+
+      .up {
+        color: #93d6aa;
+      }
+
+      .down {
+        color: #ffac9e;
+      }
+
+      .market {
+        border-left: 2px solid #805632;
+        padding: 0 0 0 22px;
+        display: grid;
+        gap: 3px;
+        align-content: center;
+      }
+
+      .market-heading {
+        gap: 10px;
+        margin-bottom: 4px;
+      }
+
+      .market-heading h2 {
+        font-size: 17px;
+        line-height: 1.1;
+      }
+
+      .market-heading small {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+      }
+
+      .market-icon {
+        font: 22px/31px system-ui;
+        width: 31px;
+        height: 31px;
+        text-align: center;
+        border-radius: 50%;
+        background: #342a1e;
+        color: var(--orange);
+      }
+
+      .market > strong {
+        font-size: 25px;
+        letter-spacing: -1px;
+      }
+
+      .market > span {
+        font-size: 12px;
         color: var(--muted);
-        margin-top: 2px;
-        line-height: 1.3;
       }
 
-      .pl-positive {
-        color: var(--accent);
-      }
-      .pl-negative {
-        color: var(--accent-warn);
-      }
-
-      .trades-card {
-        display: flex;
-        flex-direction: column;
-        max-height: 520px;
-      }
-      @media (max-width: 880px) {
-        .trades-card {
-          max-height: 460px;
-        }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        margin: 32px 0 26px;
+        padding: 20px 0;
+        border-block: 1px solid var(--line);
       }
 
+      .stats > div {
+        padding: 0 22px;
+        border-left: 1px solid var(--line);
+        min-width: 0;
+      }
+
+      .stats > div:first-child {
+        border: 0;
+        padding-left: 0;
+      }
+
+      .stats dd {
+        font-size: clamp(16px, 1.65vw, 23px);
+        font-weight: 550;
+        letter-spacing: -0.5px;
+        overflow-wrap: anywhere;
+        margin-top: 3px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        margin-top: 18px;
+      }
+
+      /* Diagramm und Kaufhistorie */
+      .chart-panel,
+      .trades,
+      .extra {
+        padding: 22px 26px;
+      }
+
+      .panel-head {
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .panel-head .sub {
+        margin-top: 3px;
+      }
+
+      .chart-toolbar {
+        margin: 18px 0 16px;
+      }
+
+      .ranges {
+        display: inline-flex;
+        gap: 2px;
+        max-width: 100%;
+        flex-wrap: wrap;
+      }
+
+      .ranges button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        min-height: 34px;
+        padding: 5px 12px;
+      }
+
+      .ranges button[aria-pressed="true"] {
+        background: #3a2f21;
+        color: #ffc17e;
+      }
+
+      .ranges button:hover {
+        background: #30332e;
+      }
+
+      /* Kursverlauf und Tooltip */
+      .plot {
+        height: clamp(245px, 31vh, 365px);
+        position: relative;
+        min-width: 0;
+      }
+
+      .plot canvas {
+        touch-action: pan-y;
+        width: 100%;
+        height: 100%;
+      }
+
+      .tip {
+        position: absolute;
+        z-index: 1;
+        pointer-events: none;
+        max-width: calc(100% - 8px);
+        padding: 10px 13px;
+        background: #252924;
+        border: 1px solid #666d62;
+        border-radius: 5px;
+        font-size: 12px;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        color: #fafaf6;
+      }
+
+      .legend {
+        gap: 20px;
+        flex-wrap: wrap;
+        padding-top: 12px;
+      }
+
+      .legend span {
+        gap: 7px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .legend b {
+        font-weight: 500;
+      }
+
+      .legend i {
+        width: 18px;
+        border-top: 2px solid var(--orange);
+      }
+
+      .legend .dashed {
+        border-top: 2px dashed #c3c6b6;
+      }
+
+      .legend .dot {
+        width: 7px;
+        height: 7px;
+        border: 1px solid #ffba73;
+        border-radius: 50%;
+      }
+
+      #gaps:not(:empty) {
+        margin-top: 9px;
+        color: #e5c597;
+      }
+
+      summary {
+        cursor: pointer;
+        min-height: 36px;
+        padding: 7px 0;
+      }
+
+      .day-detail {
+        margin-top: 9px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+
+      .day-detail p {
+        margin: 8px 0;
+        white-space: pre-line;
+      }
+
+      /* Tabelle und Seitennavigation */
       .table-wrap {
-        margin-top: 6px;
-        border-radius: 12px;
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        overflow: hidden;
-        background: #0c1224;
-        flex: 1;
-        min-height: 0;
-        display: flex;
-        flex-direction: column;
+        overflow-x: auto;
+        margin-top: 14px;
       }
 
       table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.78rem;
+        font-size: 14px;
       }
+
       th,
       td {
-        padding: 7px 9px;
-        white-space: nowrap;
+        text-align: right;
+        border-bottom: 1px solid var(--line);
+        padding: 10px 6px;
+      }
+
+      th:first-child,
+      td:first-child {
         text-align: left;
+        padding-left: 0;
       }
-      thead {
-        background: #080d1d;
-        position: sticky;
-        top: 0;
-        z-index: 2;
+
+      th:last-child,
+      td:last-child {
+        padding-right: 0;
       }
+
       th {
+        font-weight: 500;
+      }
+
+      th button {
+        border: 0;
+        background: none;
         color: var(--muted);
-        border-bottom: 1px solid var(--border);
-      }
-      tbody tr:nth-child(even) {
-        background: #070c1a;
-      }
-      tbody tr:nth-child(odd) {
-        background: #050816;
-      }
-      tbody tr:hover {
-        background: rgba(0, 229, 160, 0.14);
+        padding: 1px 0;
+        min-height: 30px;
       }
 
-      .pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 7px;
-        border-radius: 999px;
-        font-size: 0.72rem;
-        background: rgba(0, 229, 160, 0.14);
-        color: var(--accent);
-        user-select: none;
+      th button span {
+        font-size: 11px;
+        color: var(--orange);
       }
 
-      .scroll-y {
-        flex: 1;
-        min-height: 0;
-        overflow-y: auto;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(120, 130, 170, 0.7) transparent;
-      }
-      .scroll-y::-webkit-scrollbar {
-        width: 6px;
-      }
-      .scroll-y::-webkit-scrollbar-thumb {
-        background: rgba(120, 130, 170, 0.8);
-        border-radius: 999px;
+      td {
+        white-space: nowrap;
       }
 
-      .legend {
-        display: flex;
-        gap: 12px;
-        align-items: center;
-        flex-wrap: wrap;
-        font-size: 0.75rem;
-        color: var(--muted);
-        user-select: none;
-      }
-      .legend-item {
-        display: inline-flex;
-        gap: 6px;
-        align-items: center;
-      }
-      .legend-dot {
-        width: 10px;
-        height: 10px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.25);
-        border: 1px solid rgba(255, 255, 255, 0.2);
-      }
-      .legend-line {
-        width: 18px;
-        height: 0;
-        border-top: 2px dashed rgba(255, 255, 255, 0.45);
-      }
-      .legend-trade {
-        width: 10px;
-        height: 10px;
-        border-radius: 999px;
-        background: var(--trade-dot);
-        border: 1px solid rgba(0, 0, 0, 0.35);
+      td:first-child {
+        color: #d2d7cd;
       }
 
-      .range {
-        display: flex;
+      .paging {
+        padding-top: 12px;
+      }
+
+      .paging button {
+        font-size: 19px;
+        line-height: 1;
+        min-width: 39px;
+        margin-left: 6px;
+      }
+
+      .extra summary {
+        font-weight: 560;
+        font-size: 15px;
+      }
+
+      .extra {
+        padding-block: 12px;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 32px;
+        padding: 15px 0;
+      }
+
+      .detail-grid small {
+        display: block;
+        max-width: 420px;
+        margin-top: 8px;
+      }
+
+      .form-row {
         gap: 8px;
         flex-wrap: wrap;
-        align-items: center;
-        justify-content: flex-end;
-      }
-      .range .rbtn {
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(5, 7, 16, 0.65);
-        color: var(--muted);
-        padding: 6px 10px;
-        border-radius: 999px;
-        font-size: 0.75rem;
-        cursor: pointer;
-        user-select: none;
-        -webkit-tap-highlight-color: transparent;
-      }
-      .range .rbtn:hover {
-        filter: brightness(1.08);
-      }
-      .range .rbtn.active {
-        border-color: rgba(0, 229, 160, 0.55);
-        color: var(--accent);
-        background: rgba(0, 229, 160, 0.12);
+        margin: 5px 0 8px;
       }
 
-      #portfolioCanvas {
-        width: 100%;
-        height: 300px;
-        display: block;
-        border-radius: 12px;
-        background: radial-gradient(
-          circle at top,
-          rgba(0, 229, 160, 0.18),
-          #050816
-        );
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        touch-action: none;
-        -ms-touch-action: none;
+      input {
+        min-width: 0;
+        max-width: 100%;
+        background: #101311;
+        border: 1px solid #555c54;
+        border-radius: 4px;
+        padding: 7px 9px;
       }
 
-      /* Tooltip / marker UI */
-      .chart-tooltip {
-        position: absolute;
-        padding: 6px 10px;
-        font-size: 0.78rem;
-        line-height: 1.25;
-        background: rgba(5, 7, 16, 0.96);
-        border-radius: 10px;
-        border: 1px solid rgba(255, 255, 255, 0.18);
-        pointer-events: none;
-        white-space: pre-line; /* mobile-safe wrapping */
-        transform: translate(-50%, -140%);
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.1s ease;
-        z-index: 5;
-        max-width: min(360px, 92vw);
+      .notice {
+        border-left: 3px solid var(--orange);
+        color: #f3d9b8;
+        padding: 9px 14px;
+        background: #29251f;
+        margin-bottom: 22px;
       }
-      @media (max-width: 480px) {
-        .chart-tooltip {
-          padding: 6px 9px;
-          font-size: 0.72rem;
-          max-width: min(320px, 92vw);
+
+      #manual-note {
+        font-size: 13px;
+        margin-top: 7px;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      /* Kleine Bildschirme */
+      @media (max-width: 720px) {
+        .wrap {
+          width: calc(100% - 32px);
+        }
+        .bar {
+          min-height: 64px;
+        }
+        .tools > span {
+          display: none;
+        }
+        main {
+          padding-top: 25px;
+        }
+        .overview {
+          grid-template-columns: 1fr;
+        }
+        .market {
+          padding: 8px 0 0;
+          border: 0;
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 6px 12px;
+        }
+        .market-heading {
+          margin: 0;
+        }
+        .market-heading small,
+        .market-icon {
+          display: none;
+        }
+        .market-heading h2,
+        .market > strong {
+          font-size: 15px;
+        }
+        .overview {
+          gap: 10px;
+        }
+        .stats {
+          grid-template-columns: 1fr 1fr;
+          gap: 14px 0;
+          margin: 20px 0;
+        }
+        .stats > div:nth-child(odd) {
+          padding-left: 0;
+          border-left: 0;
+        }
+        .chart-panel,
+        .trades {
+          padding: 16px;
+        }
+        .extra {
+          padding: 9px 16px;
+        }
+        .detail-grid {
+          grid-template-columns: 1fr;
+        }
+        .plot {
+          height: 240px;
+        }
+        h2 {
+          font-size: 19px;
+        }
+        .chart-toolbar {
+          margin: 12px 0;
+        }
+        .ranges button {
+          padding: 4px 8px;
+        }
+        .legend {
+          gap: 12px;
+        }
+        td {
+          font-size: 12px;
+        }
+        .brand {
+          gap: 8px;
+        }
+        .panel-head select {
+          max-width: 100%;
         }
       }
 
-      .chart-marker {
-        position: absolute;
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        border: 2px solid rgba(255, 255, 255, 0.95);
-        background: #050816;
-        box-shadow: 0 0 8px rgba(0, 0, 0, 0.7);
-        pointer-events: none;
-        transform: translate(-50%, -50%);
-        opacity: 0;
-        transition: opacity 0.1s ease;
-        z-index: 6;
+      @media (max-width: 420px) {
+        .wrap {
+          width: calc(100% - 24px);
+        }
+        .chart-panel,
+        .trades {
+          padding: 12px;
+        }
+        .total {
+          font-size: 40px;
+        }
+        .ranges {
+          gap: 0;
+        }
+        .ranges button {
+          padding: 4px 7px;
+        }
+        .tools button {
+          padding: 7px 9px;
+        }
+        h1 {
+          font-size: 16px;
+        }
+        .brand-symbol {
+          width: 26px;
+          height: 26px;
+        }
+        .stats > div {
+          padding-left: 12px;
+        }
+        .table-wrap table {
+          font-size: 12px;
+        }
+        th,
+        td {
+          padding: 8px 3px;
+        }
+        th button {
+          font-size: 12px;
+        }
+        .performance {
+          gap: 4px 9px;
+        }
+        .plot {
+          height: 225px;
+        }
       }
 
-      .chart-vline {
-        position: absolute;
-        width: 0;
-        border-left: 1px dashed rgba(255, 255, 255, 0.35);
-        pointer-events: none;
-        opacity: 0;
-        transition: opacity 0.1s ease;
-        z-index: 4;
-      }
-      .chart-xdot {
-        position: absolute;
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        border: 1px solid rgba(255, 255, 255, 0.7);
-        background: rgba(5, 7, 16, 0.95);
-        pointer-events: none;
-        transform: translate(-50%, -50%);
-        opacity: 0;
-        transition: opacity 0.1s ease;
-        z-index: 6;
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          scroll-behavior: auto !important;
+        }
       }
 
-      .footer {
-        margin-top: 10px;
-        font-size: 0.75rem;
+      #gecko {
+        font-size: 12px;
         color: var(--muted);
-        display: flex;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 10px;
+        text-underline-offset: 2px;
       }
 
-      .manual-row {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 4px;
-        max-width: 260px;
-      }
-      .manual-label {
-        font-size: 0.76rem;
-        color: var(--muted);
-      }
-      .manual-controls {
-        display: flex;
-        gap: 6px;
-        align-items: center;
+      .chart-panel.empty
+        :is(.plot, .legend, .chart-toolbar, .day-detail, select) {
+        display: none;
       }
 
-      .manual-input {
-        background: #050816;
-        border-radius: 999px;
-        border: 1px solid var(--border);
-        padding: 5px 10px;
-        font-size: 0.8rem;
-        color: var(--text);
-        width: 120px;
-        outline: none;
-      }
-      .manual-input::placeholder {
-        color: #5f6478;
-      }
-      .manual-input:focus {
-        border-color: var(--accent);
-        box-shadow: 0 0 0 1px rgba(0, 229, 160, 0.4);
+      .chart-panel.waiting .plot canvas {
+        visibility: hidden;
       }
 
-      .manual-hint {
-        font-size: 0.72rem;
-        color: var(--muted);
-        max-width: 260px;
-        text-align: right;
-      }
-      .manual-hint-error {
-        color: var(--accent-warn);
-      }
-
-      .status {
-        display: inline-block;
-        position: fixed;
-        top: 4px;
-        left: 0px;
-        width: 100%;
-        text-align: center;
-        color: var(--accent-warn);
-        font-weight: 600;
-        font-size: 0.75rem;
-        z-index: 999;
+      .chart-panel.waiting .ranges,
+      .chart-panel.waiting select {
         pointer-events: none;
-      }
-      .statusChip {
-        display: inline-block;
-        padding: 4px 32px;
-        border-radius: 999px;
-        border: 1px solid rgba(255, 229, 160, 0.4);
-        background: rgba(255, 229, 160, 0.13);
-        -webkit-backdrop-filter: blur(5px);
-        backdrop-filter: blur(5px);
       }
     </style>
   </head>
-
   <body>
-    <div class="app">
-      <div id="status" class="status"></div>
-
-      <header class="header">
-        <div class="title-block">
-          <h1>Bitcoin DCA &amp; Performance</h1>
-          <p>
-            Alle Käufe, Durchschnittskurs, Gewinn/Verlust und Verlauf seit
-            deinem ersten Kauf.
-          </p>
-          <div class="chips">
-            <div class="chip">
-              <span class="icon">⚡</span> Lokales Ein-Datei-Dashboard
-            </div>
-            <div class="chip"><span class="icon">🟠</span> Käufe im Chart</div>
-            <div class="chip">
-              <span class="icon">🧭</span> Hover/Touch wie Stocks
-            </div>
-          </div>
+    <a class="skip" href="#main">Zum Portfolio</a>
+    <header>
+      <div class="wrap bar">
+        <div class="brand">
+          <span class="brand-symbol" aria-hidden="true">₿</span>
+          <h1>Bitcoin Dashboard</h1>
         </div>
-
-        <div class="controls">
-          <button class="btn" id="refreshButton">
-            <span class="icon">🔁</span><span>Aktualisieren</span>
-          </button>
-
-          <div class="manual-row">
-            <div class="manual-label">
-              Falls APIs nicht gehen: Kurs manuell setzen (EUR/BTC)
-            </div>
-            <div class="manual-controls">
-              <input
-                class="manual-input"
-                type="number"
-                id="manualPrice"
-                step="0.01"
-                placeholder="z.B. 95000"
+        <div class="tools">
+          <span id="asof"></span>
+          <button id="refresh">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M20 5v5h-5 M4 19v-5h5 M19.5 10a8 8 0 0 0-13-4 M4.5 14a8 8 0 0 0 13 4"
               />
-              <button class="btn btn-small" id="applyManual">Setzen</button>
-            </div>
-            <div class="manual-hint" id="manualHint">
-              Wird nur genutzt, wenn du ihn setzt.
-            </div>
-          </div>
-
-          <div id="lastUpdated">Noch nicht aktualisiert.</div>
+            </svg>
+            <span>Aktualisieren</span>
+          </button>
         </div>
-      </header>
-
-      <main>
-        <section class="grid">
-          <article class="card">
-            <div class="card-header">
-              <div class="card-title">Portfolio Snapshot</div>
-              <div class="badge" id="priceSource">Kurs wird geladen…</div>
-            </div>
-
-            <div class="stat-row">
-              <div class="stat">
-                <div class="stat-label">Aktueller BTC-Kurs</div>
-                <div class="stat-value" id="currentPrice">–</div>
-                <div class="stat-sub" id="priceHint">
-                  Versuche, Live-Daten zu laden…
-                </div>
-              </div>
-
-              <div class="stat">
-                <div class="stat-label">Bestand &amp; Einstand</div>
-                <div class="stat-value" id="totalBtc">–</div>
-                <div class="stat-sub">
-                  Investiert: <span id="totalInvested">–</span><br />
-                  Ø Einstieg: <span id="avgPrice">–</span>
-                </div>
-              </div>
-
-              <div class="stat">
-                <div class="stat-label">Gewinn / Verlust</div>
-                <div class="stat-value">
-                  <span id="plValue">–</span>
-                  <span id="plPercent"></span>
-                </div>
-              </div>
-
-              <div class="stat">
-                <div class="stat-label">Portfoliowert</div>
-                <div class="stat-value stat-value-large" id="portfolioValueBig">
-                  –
-                </div>
-              </div>
-
-              <div class="stat stat-wide">
-                <div class="stat-label">
-                  Steuerfrei nach 366 Tagen (FIFO-Anteil)
-                </div>
-                <div class="stat-value">
-                  <span id="taxFreeBtc">–</span>
-                  <span style="opacity: 0.7">•</span>
-                  <span id="taxFreeValue">–</span>
-                </div>
-                <div class="stat-sub" id="taxFreeHint">
-                  Berechnet aus deinen Käufen: Haltedauer ≥ 366 Tage. (Ohne
-                  Verkäufe.)
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <article class="card trades-card">
-            <div class="card-header">
-              <div class="card-title">Deine Käufe</div>
-              <div class="badge">JSON</div>
-            </div>
-
-            <div class="table-wrap">
-              <div class="scroll-y">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Datum</th>
-                      <th>BTC-Menge</th>
-                      <th>Euro</th>
-                      <th>Einstiegskurs</th>
-                      <th>Notiz</th>
-                    </tr>
-                  </thead>
-                  <tbody id="tradesBody"></tbody>
-                </table>
-              </div>
-            </div>
-          </article>
-        </section>
-
-        <section class="card" id="chartCard">
-          <div class="card-header">
-            <div style="display: flex; flex-direction: column; gap: 6px">
-              <div class="card-title">Entwicklung seit dem ersten Kauf</div>
-              <div class="legend">
-                <div class="legend-item">
-                  <span class="legend-dot"></span> Portfolio-Wert
-                </div>
-                <div class="legend-item">
-                  <span class="legend-line"></span> Investiert
-                </div>
-                <div class="legend-item">
-                  <span class="legend-trade"></span> Käufe
-                </div>
-                <div class="legend-item" style="opacity: 0.85">
-                  Zoom: Mausrad / Pinch
-                </div>
-              </div>
-            </div>
-
-            <div class="range" id="rangeControls" aria-label="Zeitraum wählen">
-              <button class="rbtn" data-range="30">1M</button>
-              <button class="rbtn" data-range="90">3M</button>
-              <button class="rbtn" data-range="365">1Y</button>
-              <button class="rbtn" data-range="1825">5Y</button>
-              <button class="rbtn active" data-range="all">ALL</button>
-              <button class="rbtn" data-range="reset">Reset</button>
+      </div>
+    </header>
+    <main id="main" class="wrap">
+      <p id="notice" class="notice" role="status" hidden></p>
+      <section class="overview" aria-label="Portfolioübersicht">
+        <div>
+          <h2 class="eyebrow">Portfoliowert</h2>
+          <p id="value" class="total">—</p>
+          <p class="performance">
+            <strong id="pl">—</strong>
+            <span>Gesamtperformance</span>
+          </p>
+        </div>
+        <div class="market">
+          <div class="market-heading">
+            <span class="market-icon" aria-hidden="true">₿</span>
+            <div>
+              <h2>Bitcoin</h2>
+              <small>BTC / EUR</small>
             </div>
           </div>
-
-          <canvas id="portfolioCanvas"></canvas>
-          <div class="chart-vline" id="chartVLine"></div>
-          <div class="chart-xdot" id="chartXDot"></div>
-          <div class="chart-tooltip" id="chartTooltip"></div>
-          <div class="chart-marker" id="chartMarker"></div>
-        </section>
-
-        <section class="footer">
-          <span
-            >ℹ️ Live-Preis: CoinGecko → Coinbase → CryptoCompare → letzter Kurs
-            → manuell.</span
+          <strong id="price">—</strong>
+          <span id="origin" role="status">Kurs wird geladen …</span>
+          <a
+            id="gecko"
+            rel="noreferrer"
+            href="https://www.coingecko.com/en/api"
+            hidden
           >
-          <span
-            >Historie: CryptoCompare (multi-year) → Fallback CoinGecko (1Y).
-            Chart startet immer beim 1. Kauf.</span
-          >
-        </section>
-      </main>
-    </div>
+            Powered by CoinGecko API
+          </a>
+        </div>
+      </section>
+      <dl class="stats">
+        <div>
+          <dt>Bestand</dt>
+          <dd id="balance">—</dd>
+        </div>
+        <div>
+          <dt>Investiertes Kapital</dt>
+          <dd id="invested">—</dd>
+        </div>
+        <div>
+          <dt>Ø Kaufkurs</dt>
+          <dd id="avg">—</dd>
+        </div>
+        <div>
+          <dt>Käufe</dt>
+          <dd id="count">—</dd>
+        </div>
+      </dl>
+      <section
+        id="chart-block"
+        class="panel chart-panel waiting"
+        aria-labelledby="chart-title"
+      >
+        <div class="panel-head">
+          <div>
+            <h2 id="chart-title">Portfolioentwicklung</h2>
+            <p id="window" class="sub"></p>
+          </div>
+          <select id="mode" aria-label="Diagrammansicht">
+            <option value="value">Portfoliowert</option>
+            <option value="profit">Gewinn/Verlust</option>
+            <option value="price">Bitcoin-Kurs</option>
+          </select>
+        </div>
+        <div class="chart-toolbar">
+          <div class="ranges" aria-label="Zeitraum">
+            <button
+              data-range="1M"
+              aria-pressed="false"
+              aria-label="1 M – Ein Monat"
+            >
+              1 M
+            </button>
+            <button
+              data-range="3M"
+              aria-pressed="false"
+              aria-label="3 M – Drei Monate"
+            >
+              3 M
+            </button>
+            <button
+              data-range="6M"
+              aria-pressed="false"
+              aria-label="6 M – Sechs Monate"
+            >
+              6 M
+            </button>
+            <button
+              data-range="1Y"
+              aria-pressed="false"
+              aria-label="1 J – Ein Jahr"
+            >
+              1 J
+            </button>
+            <button
+              data-range="YTD"
+              aria-pressed="false"
+              aria-label="YTD – Seit Jahresbeginn"
+            >
+              YTD
+            </button>
+            <button
+              data-range="5Y"
+              aria-pressed="false"
+              aria-label="5 J – Fünf Jahre"
+            >
+              5 J
+            </button>
+            <button
+              data-range="all"
+              aria-pressed="true"
+              aria-label="Gesamt – Gesamter Zeitraum"
+            >
+              Gesamt
+            </button>
+          </div>
+        </div>
+        <div class="plot">
+          <canvas
+            id="chart"
+            tabindex="0"
+            aria-label="Zeitreihe. Pfeiltasten wählen einen Tag, Plus und Minus zoomen, Escape schließt die Tageswerte."
+          ></canvas>
+          <div id="tip" class="tip" hidden></div>
+        </div>
+        <div class="legend">
+          <span>
+            <i></i>
+            <b id="line-label">Portfoliowert</b>
+          </span>
+          <span id="cost-key">
+            <i class="dashed"></i>
+            Investiert
+          </span>
+          <span>
+            <i class="dot"></i>
+            Kauf
+          </span>
+        </div>
+        <p id="gaps" class="sub" role="status"></p>
+        <details class="day-detail">
+          <summary>Tageswerte lesen</summary>
+          <label>
+            Bewertungstag
+            <input id="read-day" type="date" />
+          </label>
+          <p id="day-text" aria-live="polite"></p>
+        </details>
+      </section>
+      <section class="panel trades">
+        <div class="panel-head">
+          <h2>Kaufhistorie</h2>
+          <span id="table-count" class="sub"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">
+                  <button data-sort="day">
+                    Kaufdatum
+                    <span aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button data-sort="btc">
+                    BTC-Menge
+                    <span aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button data-sort="eur">
+                    Betrag
+                    <span aria-hidden="true"></span>
+                  </button>
+                </th>
+                <th scope="col">
+                  <button data-sort="rate">
+                    Kaufkurs
+                    <span aria-hidden="true"></span>
+                  </button>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+        <div class="paging">
+          <span id="page-label"></span>
+          <div>
+            <button id="prev" aria-label="Vorherige Seite">‹</button>
+            <button id="next" aria-label="Nächste Seite">›</button>
+            <button id="last-page" aria-label="Letzte Seite" hidden>»</button>
+          </div>
+        </div>
+      </section>
+      <details class="panel extra">
+        <summary>Haltedauer und Kursbewertung</summary>
+        <div class="detail-grid">
+          <section>
+            <h3>Länger als ein Jahr gehalten</h3>
+            <strong id="held">—</strong>
+            <p id="holding" class="sub"></p>
+            <small>
+              Grundlage sind die erfassten Käufe. Verkäufe und individuelle
+              Steuerumstände sind unbekannt.
+            </small>
+          </section>
+          <section>
+            <h3>Kursbewertung</h3>
+            <form id="manual-form">
+              <label for="manual">Manueller Kurs in EUR je BTC</label>
+              <div class="form-row">
+                <input
+                  id="manual"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  placeholder="z. B. 100000"
+                />
+                <button>Übernehmen</button>
+              </div>
+            </form>
+            <button id="auto">Automatik verwenden</button>
+            <p id="manual-note" role="status"></p>
+          </section>
+        </div>
+      </details>
+    </main>
 
-    <script>
-      // Optional: CryptoCompare API Key (falls Limits bei dir greifen).
-      // Hinweis: In einer statischen Website ist ein Key öffentlich sichtbar.
-      const CRYPTOCOMPARE_API_KEY = "";
+    <script type="module">
+      // Einstellungen und Zeitintervalle
 
-      // =========================
-      // 1) DATE PARSING (FIX)
-      // =========================
-      function isISODateOnly(s) {
-        return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s);
+      const DAY = 86_400_000;
+      const config = Object.freeze({
+        spotInterval: 90_000,
+        spotMaxAge: 300_000,
+        historyInterval: 12 * 3_600_000,
+        timeout: 7000,
+        pageDays: 240,
+        pageSize: 12,
+      });
+
+      // UTC-Kalendertage und Haltedauergrenzen
+
+      function today(time = Date.now()) {
+        return Math.floor(time / DAY);
       }
 
-      // Unterstützt: "YYYY-MM-DD", "DD.MM.YYYY", "DD.MM.YY"
-      function parseTradeDate(d) {
-        if (d instanceof Date) return d;
-
-        if (typeof d === "string") {
-          if (isISODateOnly(d)) return new Date(d + "T12:00:00Z");
-
-          const m = d.match(/^\s*(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})\s*$/);
-          if (m) {
-            const day = parseInt(m[1], 10);
-            const month = parseInt(m[2], 10) - 1;
-            let year = parseInt(m[3], 10);
-            if (year < 100) year = year <= 69 ? 2000 + year : 1900 + year;
-            return new Date(Date.UTC(year, month, day, 12, 0, 0, 0));
-          }
-        }
-
-        return new Date(d);
+      function calendarDay(year, month, day) {
+        const date = new Date(0);
+        date.setUTCFullYear(year, month - 1, day);
+        return date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+          ? today(+date)
+          : NaN;
       }
 
-      function normalizeMiddayUTC(dateOrMs) {
-        const dt =
-          typeof dateOrMs === "number"
-            ? new Date(dateOrMs)
-            : parseTradeDate(dateOrMs);
-        dt.setUTCHours(12, 0, 0, 0);
-        return dt;
-      }
-
-      // =========================
-      // 2) JSON loader by id
-      // =========================
-      function getQueryId() {
-        const urlParams = new URLSearchParams(window.location.search);
-        const id = urlParams.get("id");
-        if (!id) return "";
-        const regex = /^[a-zA-Z0-9]{12}$/;
-        return regex.test(id) ? id : "error";
-      }
-
-      async function loadTrades() {
-        const statusEl = document.getElementById("status");
-        try {
-          const id = getQueryId();
-          const url = `data${id}.json`;
-          const response = await fetch(url, { cache: "no-store" });
-          if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-          if (!id) statusEl.innerHTML = '<div class="statusChip">Demo</div>';
-          else statusEl.innerHTML = "";
-
-          const json = await response.json();
-          if (!json || !Array.isArray(json.data))
-            throw new Error("JSON: data[] fehlt");
-          return json.data;
-        } catch (error) {
-          statusEl.innerHTML =
-            '<div class="statusChip">Trades konnten nicht geladen werden (ID/JSON prüfen)</div>';
-          console.error("Fehler beim Laden der JSON-Daten:", error);
-          return null;
-        }
-      }
-
-      // =========================
-      // 3) Formatter
-      // =========================
-      function fmtEur(v) {
-        return new Intl.NumberFormat("de-DE", {
-          style: "currency",
-          currency: "EUR",
-          maximumFractionDigits: 2,
-        }).format(v);
-      }
-      function fmtBtc(v) {
-        return (
-          new Intl.NumberFormat("de-DE", {
-            minimumFractionDigits: 8,
-            maximumFractionDigits: 8,
-          }).format(v) + " BTC"
-        );
-      }
-      function fmtDate(d) {
-        return new Intl.DateTimeFormat("de-DE", {
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit",
-        }).format(parseTradeDate(d));
-      }
-
-      // =========================
-      // 4) Spot Price APIs
-      // =========================
-      function fetchFromCoinGeckoSpot() {
-        const url =
-          "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur";
-        return fetch(url)
-          .then((res) => res.json())
-          .then((data) => {
-            if (data && data.bitcoin && typeof data.bitcoin.eur === "number")
-              return data.bitcoin.eur;
-            throw new Error("CoinGecko: kein Preis in Antwort");
-          });
-      }
-
-      function fetchFromCoinbaseSpot() {
-        const url = "https://api.coinbase.com/v2/prices/BTC-EUR/spot";
-        return fetch(url)
-          .then((res) => res.json())
-          .then((data) => {
-            if (data && data.data && data.data.amount) {
-              const p = parseFloat(data.data.amount);
-              if (isFinite(p)) return p;
-            }
-            throw new Error("Coinbase: kein Preis in Antwort");
-          });
-      }
-
-      function fetchFromCryptoCompareSpot() {
-        let url =
-          "https://min-api.cryptocompare.com/data/price?fsym=BTC&tsyms=EUR";
-        if (CRYPTOCOMPARE_API_KEY)
-          url += "&api_key=" + encodeURIComponent(CRYPTOCOMPARE_API_KEY);
-        return fetch(url)
-          .then((res) => res.json())
-          .then((data) => {
-            if (data && typeof data.EUR === "number") return data.EUR;
-            throw new Error("CryptoCompare: kein Preis in Antwort");
-          });
-      }
-
-      function fetchCurrentPriceEUR() {
-        return fetchFromCoinGeckoSpot()
-          .catch(() => fetchFromCoinbaseSpot())
-          .catch(() => fetchFromCryptoCompareSpot())
-          .then((price) => {
-            if (typeof price !== "number" || !isFinite(price) || price <= 0)
-              throw new Error("Ungültiger Preiswert");
-            return price;
-          });
-      }
-
-      // =========================
-      // 5) History (multi-year) + Cache
-      // =========================
-      const HISTORY_CACHE_KEY = "btc_eur_histoday_cache_v2";
-      function sleep(ms) {
-        return new Promise((r) => setTimeout(r, ms));
-      }
-
-      function readHistoryCache() {
-        try {
-          const raw = localStorage.getItem(HISTORY_CACHE_KEY);
-          if (!raw) return null;
-          const j = JSON.parse(raw);
-          if (!j || !Array.isArray(j.points)) return null;
-          return j;
-        } catch (_) {
-          return null;
-        }
-      }
-
-      function writeHistoryCache(pointsSec) {
-        try {
-          const MAX = 25 * 366;
-          if (pointsSec.length > MAX)
-            pointsSec = pointsSec.slice(pointsSec.length - MAX);
-          localStorage.setItem(
-            HISTORY_CACHE_KEY,
-            JSON.stringify({ updatedAt: Date.now(), points: pointsSec }),
-          );
-        } catch (e) {
-          console.warn("writeHistoryCache:", e);
-        }
-      }
-
-      function dedupeAndSort(points) {
-        const m = new Map();
-        for (const pt of points) {
-          if (!isFinite(pt.t) || !isFinite(pt.p) || pt.p <= 0) continue;
-          m.set(pt.t, pt.p);
-        }
-        const out = [];
-        m.forEach((p, t) => out.push({ t, p }));
-        out.sort((a, b) => a.t - b.t);
-        return out;
-      }
-
-      async function fetchCryptoCompareHistodayBackfill(
-        toTsSec,
-        targetStartSec,
-        maxLoops,
-      ) {
-        const out = [];
-        let cursorTo = Math.floor(toTsSec);
-        const loops = Math.max(1, Math.min(30, maxLoops || 20));
-
-        for (let i = 0; i < loops; i++) {
-          let url =
-            "https://min-api.cryptocompare.com/data/v2/histoday?fsym=BTC&tsym=EUR&limit=2000&toTs=" +
-            cursorTo;
-          if (CRYPTOCOMPARE_API_KEY)
-            url += "&api_key=" + encodeURIComponent(CRYPTOCOMPARE_API_KEY);
-
-          const res = await fetch(url);
-          const json = await res.json();
-          const arr =
-            json && json.Data && Array.isArray(json.Data.Data)
-              ? json.Data.Data
-              : null;
-          if (!arr || !arr.length)
-            throw new Error("CryptoCompare histoday: keine Daten");
-
-          for (const row of arr) {
-            const t = Number(row.time),
-              p = Number(row.close);
-            if (isFinite(t) && isFinite(p) && p > 0) out.push({ t, p });
-          }
-
-          const earliest = Number(arr[0].time);
-          if (!isFinite(earliest) || earliest <= targetStartSec) break;
-          cursorTo = earliest - 1;
-
-          await sleep(220);
-        }
-
-        return out;
-      }
-
-      async function fetchCoinGeckoHistory365d() {
-        const res = await fetch(
-          "https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=eur&days=365&interval=daily",
-        );
-        const json = await res.json();
-        if (!json || !Array.isArray(json.prices))
-          throw new Error("CoinGecko history: keine prices");
-        const out = [];
-        for (const pair of json.prices) {
-          const ts = Number(pair[0]),
-            price = Number(pair[1]);
-          const d = normalizeMiddayUTC(ts);
-          out.push({ t: Math.floor(d.getTime() / 1000), p: price });
-        }
-        return out;
-      }
-
-      async function getHistoricalDailyPricesEUR(startMs, endMs) {
-        const startSec = Math.floor(
-          normalizeMiddayUTC(startMs).getTime() / 1000,
-        );
-        const endSec = Math.floor(normalizeMiddayUTC(endMs).getTime() / 1000);
-
-        let points = [];
-        const cache = readHistoryCache();
-        if (cache && Array.isArray(cache.points)) {
-          for (const row of cache.points) {
-            if (Array.isArray(row) && row.length >= 2)
-              points.push({ t: Number(row[0]), p: Number(row[1]) });
-          }
-          points = dedupeAndSort(points);
-        }
-
-        const haveEarliest = points.length ? points[0].t : null;
-        const haveLatest = points.length ? points[points.length - 1].t : null;
-
-        const needsBackfill = haveEarliest === null || haveEarliest > startSec;
-        const needsUpdate =
-          haveLatest === null || haveLatest < endSec - 2 * 86400;
-
-        if (needsBackfill) {
-          const toTs = haveEarliest ? haveEarliest : endSec;
-          try {
-            points = dedupeAndSort(
-              points.concat(
-                await fetchCryptoCompareHistodayBackfill(toTs, startSec, 20),
-              ),
-            );
-          } catch (e) {
-            console.warn("CryptoCompare backfill failed:", e);
-          }
-        }
-
-        if (needsUpdate) {
-          try {
-            const recentStart = Math.max(startSec, endSec - 760 * 86400);
-            points = dedupeAndSort(
-              points.concat(
-                await fetchCryptoCompareHistodayBackfill(
-                  endSec,
-                  recentStart,
-                  3,
-                ),
-              ),
-            );
-          } catch (e) {
-            console.warn("CryptoCompare recent failed:", e);
-          }
-        }
-
+      function parseDay(raw) {
         if (
-          !points.length ||
-          points[points.length - 1].t < endSec - 20 * 86400
-        ) {
-          try {
-            points = dedupeAndSort(
-              points.concat(await fetchCoinGeckoHistory365d()),
-            );
-          } catch (e) {
-            console.warn("CoinGecko 365d fallback failed:", e);
-          }
+          typeof raw === "number" &&
+          Number.isSafeInteger(raw) &&
+          Number.isFinite(+new Date(raw))
+        )
+          return today(raw);
+        if (typeof raw !== "string") return NaN;
+        const s = raw.trim();
+        const iso = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s);
+        if (iso) return calendarDay(+iso[1], +iso[2], +iso[3]);
+        const de = /^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/.exec(s);
+        if (de) {
+          let year = +de[3];
+          if (de[3].length === 2) year += year <= 69 ? 2000 : 1900;
+          return calendarDay(year, +de[2], +de[1]);
         }
-
-        if (points.length) writeHistoryCache(points.map((pt) => [pt.t, pt.p]));
-        return points.filter((pt) => pt.t >= startSec && pt.t <= endSec);
+        const instant =
+          /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d{1,3})?)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(
+            s,
+          );
+        return instant && Number.isFinite(parseDay(instant[1]))
+          ? today(Date.parse(s))
+          : NaN;
       }
 
-      // =========================
-      // 6) Chart (hover/touch/zoom) + trade dots
-      // =========================
-      const view = { minX: null, maxX: null, activeRange: "all" };
-      const chartMeta = {
-        padLeft: 78,
-        padRight: 12,
-        padTop: 18,
-        padBottom: 36,
-        rect: null,
-        allMinX: 0,
-        allMaxX: 1,
-        minX: 0,
-        maxX: 1,
-        minY: 0,
-        maxY: 1,
-        points: [],
-      };
-
-      function clamp(v, lo, hi) {
-        return Math.max(lo, Math.min(hi, v));
+      function anniversaryPlusOne(day) {
+        const dt = new Date(day * DAY);
+        const end = new Date(
+          Date.UTC(dt.getUTCFullYear() + 1, dt.getUTCMonth() + 1, 0),
+        );
+        return (
+          calendarDay(
+            dt.getUTCFullYear() + 1,
+            dt.getUTCMonth() + 1,
+            Math.min(dt.getUTCDate(), end.getUTCDate()),
+          ) + 1
+        );
       }
 
-      function setActiveRangeUI(val) {
-        document.querySelectorAll("#rangeControls .rbtn").forEach((btn) => {
-          if (btn.dataset.range === val) btn.classList.add("active");
-          else btn.classList.remove("active");
+      // Deutsche Betrags- und Datumsformate
+
+      const locale = "de-DE";
+      const money = new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: "EUR",
+      });
+      const coin = new Intl.NumberFormat(locale, { maximumFractionDigits: 8 });
+      const pc = new Intl.NumberFormat(locale, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+      const date = new Intl.DateTimeFormat(locale, {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        timeZone: "UTC",
+      });
+      const eur = (v) => (v == null ? "—" : money.format(v));
+      const btc = (v) =>
+        v == null
+          ? "—"
+          : v > 0 && v < 1e-8
+            ? "< 0,00000001 BTC"
+            : coin.format(v) + " BTC";
+      const percent = (v) => (v == null ? "—" : pc.format(v) + " %");
+      const dateLabel = (v) => date.format(v * DAY);
+      const sign = (n) => (n !== null && n > 0 ? "+" : "");
+
+      // Zugriff auf Seitenelemente
+
+      function el(id) {
+        const element = document.getElementById(id);
+        if (!element) throw Error("Fehlendes Seitenelement: " + id);
+        return element;
+      }
+
+      function put(id, text) {
+        const target = el(id);
+        if (target.textContent !== text) target.textContent = text;
+      }
+
+      // Kaufdatei auswählen und Einträge prüfen
+
+      function filename(search) {
+        const ids = new URLSearchParams(search).getAll("id");
+        if (!ids.length) return "data.json";
+        if (ids.length !== 1 || !/^[a-zA-Z0-9]{12}$/.test(ids[0]))
+          throw Error(
+            "Ungültige Portfolio-ID. Erwartet werden zwölf Buchstaben oder Ziffern.",
+          );
+        return "data" + ids[0] + ".json";
+      }
+
+      function amount(raw) {
+        if (typeof raw !== "number" && typeof raw !== "string") return null;
+        const s = String(raw).trim();
+        if (
+          s.length > 64 ||
+          !/^\+?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(s)
+        )
+          return null;
+        const n = Number(s);
+        return Number.isFinite(n) && n > 0 && n <= Number.MAX_SAFE_INTEGER
+          ? s
+          : null;
+      }
+
+      function parseTrades(payload, now = today()) {
+        if (
+          !payload ||
+          typeof payload !== "object" ||
+          !("data" in payload) ||
+          !Array.isArray(payload.data)
+        )
+          throw Error(
+            "Kaufdatei ungültig. Das Feld „data“ muss eine Liste enthalten.",
+          );
+        const trades = [];
+        const invalid = [];
+        payload.data.forEach((row, i) => {
+          const day = parseDay(row?.date);
+          const btc = amount(row?.btc),
+            eur = amount(row?.eur);
+          if (
+            !Number.isFinite(day) ||
+            day > now ||
+            day < parseDay("2009-01-03") ||
+            !btc ||
+            !eur ||
+            !Number.isFinite(Number(eur) / Number(btc))
+          )
+            invalid.push(i + 1);
+          else trades.push({ day, btc, eur, order: i });
+        });
+        return { trades: trades.sort((a, b) => a.day - b.day), invalid };
+      }
+
+      async function loadTrades(search, signal) {
+        const file = filename(search);
+        let response;
+        try {
+          response = await fetch("./" + file, {
+            cache: "no-store",
+            credentials: "same-origin",
+            referrerPolicy: "no-referrer",
+            redirect: "error",
+            signal,
+          });
+        } catch {
+          throw Error("Kaufdatei nicht erreichbar. Bitte Verbindung prüfen.");
+        }
+        if (!response.ok)
+          throw Error(
+            response.status === 404
+              ? "Kaufdatei nicht gefunden."
+              : "Kaufdatei konnte nicht geladen werden (HTTP " +
+                  response.status +
+                  ").",
+          );
+        let payload;
+        try {
+          payload = await response.json();
+        } catch {
+          throw Error("Die Kaufdatei enthält ungültiges JSON.");
+        }
+        return parseTrades(payload);
+      }
+
+      // Netzwerkanfragen, Zeitlimits und Wiederholungen
+
+      class HttpError extends Error {
+        status;
+        constructor(status) {
+          super("HTTP " + status);
+          this.status = status;
+        }
+      }
+
+      function delay(ms, signal) {
+        return new Promise((resolve, reject) => {
+          signal.throwIfAborted();
+          const abort = () => {
+            clearTimeout(timer);
+            reject(signal.reason);
+          };
+          const timer = setTimeout(() => {
+            signal.removeEventListener("abort", abort);
+            resolve();
+          }, ms);
+          signal.addEventListener("abort", abort, { once: true });
         });
       }
 
-      function nearestPoint(points, tMs) {
-        if (!points.length) return null;
-        let lo = 0,
-          hi = points.length;
-        while (lo < hi) {
-          const mid = (lo + hi) >> 1;
-          if (points[mid].time < tMs) lo = mid + 1;
-          else hi = mid;
+      class MarketHTTP {
+        requests = new Map();
+        blocked = new Map();
+        fetcher;
+        timeout;
+        constructor(
+          fetcher = (url, options) => fetch(url, options),
+          timeout = config.timeout,
+        ) {
+          this.fetcher = fetcher;
+          this.timeout = timeout;
         }
-        if (lo <= 0) return points[0];
-        if (lo >= points.length) return points[points.length - 1];
-        const a = points[lo - 1],
-          b = points[lo];
-        return Math.abs(a.time - tMs) <= Math.abs(b.time - tMs) ? a : b;
-      }
 
-      function sliceByTime(series, minMs, maxMs) {
-        let lo = 0,
-          hi = series.length;
-        while (lo < hi) {
-          const mid = (lo + hi) >> 1;
-          if (series[mid].tMs < minMs) lo = mid + 1;
-          else hi = mid;
-        }
-        const start = Math.max(0, lo - 1);
-
-        lo = 0;
-        hi = series.length;
-        while (lo < hi) {
-          const mid = (lo + hi) >> 1;
-          if (series[mid].tMs <= maxMs) lo = mid + 1;
-          else hi = mid;
-        }
-        const end = Math.min(series.length, lo + 1);
-        return series.slice(start, end);
-      }
-
-      function drawSignedFill(ctx, winPts, xScale, yScale, rect) {
-        const padTop = chartMeta.padTop;
-        const padBottom = chartMeta.padBottom;
-
-        function makeFillGradient(isPositive) {
-          const g = ctx.createLinearGradient(
-            0,
-            padTop,
-            0,
-            rect.height - padBottom,
+        json(url, signal) {
+          const existing = this.requests.get(url);
+          if (existing) return existing;
+          const job = this.read(url, signal).finally(() =>
+            this.requests.delete(url),
           );
-          if (isPositive) {
-            g.addColorStop(0, "rgba(0,229,160,0.22)");
-            g.addColorStop(1, "rgba(0,229,160,0.00)");
-          } else {
-            g.addColorStop(0, "rgba(255,92,122,0.22)");
-            g.addColorStop(1, "rgba(255,92,122,0.00)");
-          }
-          return g;
+          this.requests.set(url, job);
+          return job;
         }
 
-        function addRegionPath(region) {
-          ctx.beginPath();
-          for (let i = 0; i < region.length; i++) {
-            const x = xScale(region[i].tMs);
-            const y = yScale(region[i].value);
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          for (let i = region.length - 1; i >= 0; i--) {
-            const x = xScale(region[i].tMs);
-            const y = yScale(region[i].invested);
-            ctx.lineTo(x, y);
-          }
-          ctx.closePath();
-        }
-
-        const regionsPos = [];
-        const regionsNeg = [];
-        let cur = [];
-        let curSign = null;
-
-        function signOf(pt) {
-          const d = pt.value - pt.invested;
-          if (d > 0) return 1;
-          if (d < 0) return -1;
-          return 0;
-        }
-
-        for (let i = 0; i < winPts.length; i++) {
-          const pt = winPts[i];
-          const s = signOf(pt) || curSign || 1;
-
-          if (curSign === null) {
-            curSign = s;
-            cur.push(pt);
-            continue;
-          }
-
-          const prev = winPts[i - 1];
-          const prevSign = signOf(prev);
-          const thisSign = signOf(pt);
-
-          if (
-            (prevSign > 0 && thisSign < 0) ||
-            (prevSign < 0 && thisSign > 0)
-          ) {
-            const d1 = prev.value - prev.invested;
-            const d2 = pt.value - pt.invested;
-            const ratio = d1 / (d1 - d2);
-
-            const tMs = prev.tMs + (pt.tMs - prev.tMs) * ratio;
-            const value = prev.value + (pt.value - prev.value) * ratio;
-            const invested =
-              prev.invested + (pt.invested - prev.invested) * ratio;
-            const inter = { tMs, value, invested };
-
-            cur.push(inter);
-            if (curSign > 0) regionsPos.push(cur);
-            else regionsNeg.push(cur);
-
-            cur = [inter, pt];
-            curSign = thisSign;
-          } else {
-            cur.push(pt);
-            if (thisSign !== 0) curSign = thisSign;
-          }
-        }
-
-        if (cur.length) {
-          if (curSign > 0) regionsPos.push(cur);
-          else regionsNeg.push(cur);
-        }
-
-        if (regionsPos.length) {
-          ctx.save();
-          ctx.fillStyle = makeFillGradient(true);
-          for (const region of regionsPos) {
-            addRegionPath(region);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-        if (regionsNeg.length) {
-          ctx.save();
-          ctx.fillStyle = makeFillGradient(false);
-          for (const region of regionsNeg) {
-            addRegionPath(region);
-            ctx.fill();
-          }
-          ctx.restore();
-        }
-      }
-
-      function drawChart(series, trades) {
-        const canvas = document.getElementById("portfolioCanvas");
-        const ctx = canvas.getContext("2d");
-        const rect = canvas.getBoundingClientRect();
-
-        canvas.width = rect.width * window.devicePixelRatio;
-        canvas.height = rect.height * window.devicePixelRatio;
-        ctx.setTransform(
-          window.devicePixelRatio,
-          0,
-          0,
-          window.devicePixelRatio,
-          0,
-          0,
-        );
-        ctx.clearRect(0, 0, rect.width, rect.height);
-        chartMeta.rect = rect;
-
-        if (!series || series.length < 2) {
-          ctx.fillStyle = "#8b90a4";
-          ctx.font = "12px system-ui";
-          ctx.fillText(
-            "Keine Historie verfügbar (API/Key prüfen).",
-            12,
-            rect.height / 2,
-          );
-          chartMeta.points = [];
-          return;
-        }
-
-        chartMeta.allMinX = series[0].tMs;
-        chartMeta.allMaxX = series[series.length - 1].tMs;
-
-        if (view.minX == null || view.maxX == null) {
-          view.minX = chartMeta.allMinX;
-          view.maxX = chartMeta.allMaxX;
-        }
-
-        let minX = clamp(view.minX, chartMeta.allMinX, chartMeta.allMaxX);
-        let maxX = clamp(view.maxX, chartMeta.allMinX, chartMeta.allMaxX);
-
-        const minWindow = 7 * 86400 * 1000;
-        if (maxX - minX < minWindow)
-          maxX = clamp(minX + minWindow, chartMeta.allMinX, chartMeta.allMaxX);
-
-        view.minX = minX;
-        view.maxX = maxX;
-
-        const win = sliceByTime(series, minX, maxX);
-
-        let minY = Math.min(win[0].value, win[0].invested);
-        let maxY = Math.max(win[0].value, win[0].invested);
-        for (const p of win) {
-          if (p.value < minY) minY = p.value;
-          if (p.value > maxY) maxY = p.value;
-          if (p.invested < minY) minY = p.invested;
-          if (p.invested > maxY) maxY = p.invested;
-        }
-        if (minY === maxY) {
-          minY *= 0.95;
-          maxY *= 1.05;
-        }
-        const yPad = (maxY - minY) * 0.08;
-        minY -= yPad;
-        maxY += yPad;
-
-        chartMeta.minX = minX;
-        chartMeta.maxX = maxX;
-        chartMeta.minY = minY;
-        chartMeta.maxY = maxY;
-
-        const padLeft = chartMeta.padLeft,
-          padRight = chartMeta.padRight,
-          padTop = chartMeta.padTop,
-          padBottom = chartMeta.padBottom;
-        const plotW = rect.width - padLeft - padRight;
-        const plotH = rect.height - padTop - padBottom;
-
-        function xScale(t) {
-          return padLeft + ((t - minX) / (maxX - minX)) * plotW;
-        }
-        function yScale(v) {
-          return padTop + plotH * (1 - (v - minY) / (maxY - minY));
-        }
-
-        // Grid + y-axis labels
-        ctx.strokeStyle = "rgba(255,255,255,0.12)";
-        ctx.lineWidth = 1;
-        ctx.setLineDash([4, 4]);
-        const yGridSteps = 3;
-        for (let g = 0; g <= yGridSteps; g++) {
-          const val = minY + ((maxY - minY) * g) / yGridSteps;
-          const y = yScale(val);
-          ctx.beginPath();
-          ctx.moveTo(padLeft, y);
-          ctx.lineTo(rect.width - padRight, y);
-          ctx.stroke();
-
-          ctx.fillStyle = "#8b90a4";
-          ctx.font = "10px system-ui";
-          ctx.textAlign = "left";
-          ctx.fillText(fmtEur(val), 10, y - 2);
-        }
-        ctx.setLineDash([]);
-
-        // X axis baseline
-        const yBottom = rect.height - padBottom;
-        ctx.beginPath();
-        ctx.moveTo(padLeft, yBottom);
-        ctx.lineTo(rect.width - padRight, yBottom);
-        ctx.strokeStyle = "rgba(255,255,255,0.12)";
-        ctx.stroke();
-
-        // X ticks
-        ctx.fillStyle = "#8b90a4";
-        ctx.font = "10px system-ui";
-        ctx.textAlign = "center";
-        const ticks = 6;
-        for (let i = 0; i < ticks; i++) {
-          const r = i / (ticks - 1);
-          const t = minX + r * (maxX - minX);
-          const x = xScale(t);
-
-          ctx.beginPath();
-          ctx.moveTo(x, yBottom);
-          ctx.lineTo(x, yBottom + 4);
-          ctx.strokeStyle = "rgba(255,255,255,0.12)";
-          ctx.stroke();
-
-          const d = new Date(t);
-          const opt = { day: "2-digit", month: "2-digit" };
-          if (new Date(maxX).getFullYear() - new Date(minX).getFullYear() >= 1)
-            opt.year = "2-digit";
-          ctx.fillText(
-            new Intl.DateTimeFormat("de-DE", opt).format(d),
-            x,
-            yBottom + 16,
-          );
-        }
-
-        // Hover points
-        chartMeta.points = win.map((p) => ({
-          time: p.tMs,
-          x: xScale(p.tMs),
-          y: yScale(p.value),
-          value: p.value,
-          invested: p.invested,
-          date: new Date(p.tMs),
-        }));
-
-        // Invested line (dashed)
-        ctx.save();
-        ctx.strokeStyle = "rgba(255,255,255,0.45)";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([6, 6]);
-        ctx.beginPath();
-        for (let i = 0; i < win.length; i++) {
-          const x = xScale(win[i].tMs);
-          const y = yScale(win[i].invested);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-        ctx.restore();
-
-        // Fill P/L area with fading (red/green)
-        drawSignedFill(ctx, win, xScale, yScale, rect);
-
-        // Portfolio line color: red↔green based on delta
-        let maxAbs = 1;
-        for (const p of win) {
-          const d = Math.abs(p.value - p.invested);
-          if (d > maxAbs) maxAbs = d;
-        }
-        const red = { r: 255, g: 92, b: 122 };
-        const green = { r: 0, g: 229, b: 160 };
-        const lerp = (a, b, t) => a + (b - a) * t;
-
-        function colorForDelta(delta) {
-          let d = delta / maxAbs;
-          if (d > 1) d = 1;
-          if (d < -1) d = -1;
-          const t = (d + 1) / 2;
-          const r = Math.round(lerp(red.r, green.r, t));
-          const g = Math.round(lerp(red.g, green.g, t));
-          const b = Math.round(lerp(red.b, green.b, t));
-          return `rgb(${r},${g},${b})`;
-        }
-
-        ctx.lineWidth = 2;
-        ctx.lineJoin = "round";
-        ctx.lineCap = "round";
-        for (let i = 0; i < chartMeta.points.length - 1; i++) {
-          const p1 = chartMeta.points[i];
-          const p2 = chartMeta.points[i + 1];
-          const deltaMid =
-            (p1.value - p1.invested + (p2.value - p2.invested)) / 2;
-          ctx.strokeStyle = colorForDelta(deltaMid);
-          ctx.beginPath();
-          ctx.moveTo(p1.x, p1.y);
-          ctx.lineTo(p2.x, p2.y);
-          ctx.stroke();
-        }
-
-        // Trade dots (orange); do NOT merge — offset multiple buys on same day
-        if (trades && trades.length) {
-          const groups = new Map();
-          for (const t of trades) {
-            const dayMs = normalizeMiddayUTC(t.dateNorm).getTime();
-            if (!groups.has(dayMs)) groups.set(dayMs, []);
-            groups.get(dayMs).push(t);
-          }
-
-          ctx.save();
-          const dotColor =
-            getComputedStyle(document.documentElement)
-              .getPropertyValue("--trade-dot")
-              .trim() || "#ff9f0a";
-          groups.forEach((grp, dayMs) => {
-            if (dayMs < minX || dayMs > maxX) return;
-            const p = nearestPoint(chartMeta.points, dayMs);
-            if (!p) return;
-
-            const n = grp.length;
-            for (let idx = 0; idx < n; idx++) {
-              const offset = (idx - (n - 1) / 2) * 8;
-              const x = clamp(
-                p.x + offset,
-                padLeft + 2,
-                rect.width - padRight - 2,
-              );
-              const y = p.y;
-
-              ctx.beginPath();
-              ctx.arc(x, y, 4.2, 0, Math.PI * 2);
-              ctx.fillStyle = dotColor;
-              ctx.fill();
-              ctx.lineWidth = 1.5;
-              ctx.strokeStyle = "rgba(0,0,0,0.55)";
-              ctx.stroke();
+        async read(url, signal) {
+          const origin = new URL(url).origin;
+          for (let i = 0; ; i++) {
+            signal.throwIfAborted();
+            if ((this.blocked.get(origin) ?? 0) > Date.now())
+              throw new HttpError(429);
+            const controller = new AbortController();
+            const abort = () => controller.abort();
+            signal.addEventListener("abort", abort, { once: true });
+            const timer = setTimeout(abort, this.timeout);
+            try {
+              const res = await this.fetcher(url, {
+                signal: controller.signal,
+                credentials: "omit",
+                cache: "no-store",
+                redirect: "error",
+                referrerPolicy: "no-referrer",
+              });
+              if (!res.ok) {
+                const retry = res.headers.get("Retry-After");
+                if (res.status === 429 || (res.status === 503 && retry)) {
+                  const ms =
+                    retry && /^\d+$/.test(retry)
+                      ? Number(retry) * 1000
+                      : Date.parse(retry ?? "") - Date.now();
+                  this.blocked.set(
+                    origin,
+                    Date.now() +
+                      (Number.isFinite(ms) ? Math.max(1000, ms) : 60_000),
+                  );
+                }
+                throw new HttpError(res.status);
+              }
+              return await res.json();
+            } catch (error) {
+              if (
+                signal.aborted ||
+                i >= 1 ||
+                error instanceof SyntaxError ||
+                (error instanceof HttpError && error.status < 500) ||
+                this.blocked.get(origin) > Date.now()
+              )
+                throw error;
+            } finally {
+              clearTimeout(timer);
+              signal.removeEventListener("abort", abort);
             }
-          });
-          ctx.restore();
+            await delay(250 * 2 ** i + Math.random() * 180, signal);
+          }
         }
       }
 
-      // Hover + touch + zoom (and scroll lock on touch)
-      function setupHoverAndZoom(seriesRef) {
-        const canvas = document.getElementById("portfolioCanvas");
-        const tooltip = document.getElementById("chartTooltip");
-        const marker = document.getElementById("chartMarker");
-        const vline = document.getElementById("chartVLine");
-        const xdot = document.getElementById("chartXDot");
-        const card = document.getElementById("chartCard");
-        card.style.position = "relative";
+      // Quellen für Spotkurse und Tageskerzen
 
-        let scrollLocked = false;
-        let prevOverflow = "";
+      const exchange = "https://api.exchange.coinbase.com/products/BTC-EUR/";
+      const krakenURL =
+        "https://api.kraken.com/0/public/OHLC?pair=XBTEUR&interval=1440";
+      const geckoURL =
+        "https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=eur&include_last_updated_at=true";
+      function object(x) {
+        return x && typeof x === "object" && !Array.isArray(x) ? x : {};
+      }
 
-        function lockScroll() {
-          if (scrollLocked) return;
-          scrollLocked = true;
-          prevOverflow = document.body.style.overflow;
-          document.body.style.overflow = "hidden";
-        }
-        function unlockScroll() {
-          if (!scrollLocked) return;
-          scrollLocked = false;
-          document.body.style.overflow = prevOverflow || "";
-        }
+      function price(raw) {
+        if (
+          typeof raw !== "number" &&
+          (typeof raw !== "string" || !/^\d+(?:\.\d+)?$/.test(raw))
+        )
+          return NaN;
+        const n = Number(raw);
+        return Number.isFinite(n) && n > 0 && n <= Number.MAX_SAFE_INTEGER
+          ? n
+          : NaN;
+      }
 
-        function hide() {
-          tooltip.style.opacity = 0;
-          tooltip.style.visibility = "hidden";
-          marker.style.opacity = 0;
-          vline.style.opacity = 0;
-          xdot.style.opacity = 0;
-        }
+      function validTime(t, now) {
+        return (
+          typeof t === "number" &&
+          Number.isFinite(t) &&
+          t > 0 &&
+          t <= now + 30_000
+        );
+      }
 
-        function handlePos(clientX) {
-          if (!chartMeta.rect || !chartMeta.points.length) {
-            hide();
-            return;
+      function fresh(q, now = Date.now()) {
+        return now - Math.min(q.time, q.fetched) <= config.spotMaxAge;
+      }
+
+      async function fetchQuote(http, signal, now = Date.now) {
+        let stale;
+        for (const source of ["Coinbase", "CoinGecko"]) {
+          try {
+            const data = object(
+              await http.json(
+                source === "Coinbase" ? exchange + "ticker" : geckoURL,
+                signal,
+              ),
+            );
+            const btc = object(data.bitcoin);
+            const value = price(source === "Coinbase" ? data.price : btc.eur);
+            const time =
+              source === "Coinbase"
+                ? Date.parse(String(data.time))
+                : Number(btc.last_updated_at) * 1000;
+            const fetched = now();
+            if (!Number.isFinite(value) || !validTime(time, fetched)) continue;
+            const q = { price: value, time, fetched, source, currency: "EUR" };
+            if (fresh(q, fetched)) return q;
+            if (!stale || q.time > stale.time) stale = q;
+          } catch {
+            signal.throwIfAborted();
           }
+        }
+        if (stale) return stale;
+        throw Error("Kein Spotkurs erreichbar.");
+      }
 
-          const rect = canvas.getBoundingClientRect();
-          const cardRect = card.getBoundingClientRect();
+      function candles(raw, source, lo, hi) {
+        let rows = raw;
+        if (source === "Kraken") {
+          const response = object(raw),
+            result = object(response.result);
+          if (!Array.isArray(response.error) || response.error.length)
+            return [];
+          rows = result.XXBTZEUR;
+        }
+        if (!Array.isArray(rows)) return [];
+        const sorted = new Map();
+        for (const row of rows) {
+          if (!Array.isArray(row)) continue;
+          const day = Number(row[0]) / 86400;
+          const value = price(row[4]);
+          if (
+            Number.isInteger(day) &&
+            day >= lo &&
+            day <= hi &&
+            Number.isFinite(value)
+          )
+            sorted.set(day, { day, price: value, source });
+        }
+        return [...sorted.values()].sort((a, b) => a.day - b.day);
+      }
 
-          const xLocal = clientX - rect.left;
-          const padLeft = chartMeta.padLeft;
-          const plotW =
-            chartMeta.rect.width - chartMeta.padLeft - chartMeta.padRight;
+      function pageURL(lo, hi) {
+        const iso = (d) => new Date(d * DAY).toISOString().slice(0, 10);
+        return (
+          exchange +
+          "candles?granularity=86400&start=" +
+          iso(lo) +
+          "&end=" +
+          iso(hi + 1)
+        );
+      }
 
-          if (xLocal < padLeft || xLocal > padLeft + plotW) {
-            hide();
-            return;
-          }
+      // Öffentliche Marktdaten im Browser
 
-          const t =
-            chartMeta.minX +
-            ((xLocal - padLeft) / plotW) * (chartMeta.maxX - chartMeta.minX);
-          const p = nearestPoint(chartMeta.points, t);
-          if (!p) {
-            hide();
-            return;
-          }
+      const key = "bitcoin-portfolio:market:v3";
+      function emptyCache() {
+        return { quote: null, points: new Map(), checked: new Map() };
+      }
 
-          const delta = p.value - p.invested;
-          const dateLabel = new Intl.DateTimeFormat("de-DE", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-          }).format(p.date);
-          const sign = delta >= 0 ? "+" : "";
+      function readCache(storage, now = Date.now()) {
+        const c = emptyCache();
+        try {
+          storage.removeItem("btc_eur_histoday_cache_v2");
+          const data = object(JSON.parse(storage.getItem(key) ?? "null"));
+          if (
+            data.version !== 3 ||
+            data.currency !== "EUR" ||
+            !validTime(data.fetched, now)
+          )
+            return c;
+          const q = object(data.quote);
+          if (
+            (q.source === "Coinbase" || q.source === "CoinGecko") &&
+            q.currency === "EUR" &&
+            Number.isFinite(price(q.price)) &&
+            validTime(q.time, now) &&
+            validTime(q.fetched, now)
+          )
+            c.quote = {
+              source: q.source,
+              price: price(q.price),
+              currency: "EUR",
+              time: q.time,
+              fetched: q.fetched,
+            };
+          if (Array.isArray(data.points))
+            for (const row of data.points) {
+              if (!Array.isArray(row)) continue;
+              const [day, p, source] = row;
+              if (
+                Number.isInteger(day) &&
+                day >= 0 &&
+                day < Math.floor(now / DAY) &&
+                Number.isFinite(price(p)) &&
+                (source === "Coinbase" || source === "Kraken")
+              )
+                c.points.set(day, { day, price: price(p), source });
+            }
+          if (Array.isArray(data.checked))
+            for (const row of data.checked)
+              if (
+                Array.isArray(row) &&
+                Number.isInteger(row[0]) &&
+                validTime(row[1], now)
+              )
+                c.checked.set(row[0], row[1]);
+        } catch {
+          /* Bei gesperrtem oder beschädigtem Speicher bleibt der Sitzungsstand verfügbar. */
+        }
+        return c;
+      }
 
-          // shorter + 2-line tooltip (mobile-friendly)
-          tooltip.textContent = `${dateLabel}
-${fmtEur(p.value)} • Investiert ${fmtEur(p.invested)} (${sign}${fmtEur(delta)})`;
-
-          const xCardRaw = rect.left - cardRect.left + p.x;
-          const yCard = rect.top - cardRect.top + p.y;
-
-          // marker stays at the true point
-          marker.style.left = xCardRaw + "px";
-          marker.style.top = yCard + "px";
-          marker.style.opacity = 1;
-
-          // --- TOOLTIP CLAMPING (fix: no edge clipping on mobile) ---
-          tooltip.style.visibility = "hidden";
-          tooltip.style.opacity = 0;
-          tooltip.style.transform = "translate(-50%,-140%)";
-          tooltip.style.left = xCardRaw + "px";
-          tooltip.style.top = yCard - 14 + "px";
-
-          const cardW = card.clientWidth;
-          const pad = 8;
-          const halfW = tooltip.offsetWidth / 2;
-
-          // clamp X to keep tooltip fully inside the card
-          const xCard = Math.max(
-            halfW + pad,
-            Math.min(cardW - halfW - pad, xCardRaw),
+      function writeCache(storage, c, now = Date.now()) {
+        const points = [...c.points.values()].sort((a, b) => a.day - b.day);
+        try {
+          storage.setItem(
+            key,
+            JSON.stringify({
+              version: 3,
+              currency: "EUR",
+              fetched: now,
+              range: [points[0]?.day ?? null, points.at(-1)?.day ?? null],
+              spotStatus: c.quote
+                ? fresh(c.quote, now)
+                  ? "fresh"
+                  : "stale"
+                : "missing",
+              quote: c.quote,
+              points: points.map((p) => [p.day, p.price, p.source]),
+              checked: [...c.checked],
+            }),
           );
+        } catch {
+          /* Speicher voll oder im privaten Modus gesperrt. */
+        }
+      }
 
-          // place below if not enough space above
-          const needBelow = yCard - tooltip.offsetHeight - 24 < 0;
+      // Historische Kurse fensterweise nachladen
 
-          if (needBelow) {
-            tooltip.style.transform = "translate(-50%, 14px)";
-            tooltip.style.top = yCard + "px";
-          } else {
-            tooltip.style.transform = "translate(-50%,-140%)";
-            tooltip.style.top = yCard - 14 + "px";
+      // Feste Marktzeiträume halten Kaufdaten aus Anfragen und Cache-Schlüsseln heraus.
+      const marketStart = parseDay("2015-01-01");
+      async function backfill(http, c, signal, now = Date.now(), pause = 180) {
+        const end = today(now) - 1;
+        let supplemental;
+        let failed = false,
+          consecutiveFailures = 0;
+        for (
+          let lo =
+            marketStart +
+            Math.floor((end - marketStart) / config.pageDays) * config.pageDays;
+          lo >= marketStart;
+          lo -= config.pageDays
+        ) {
+          signal.throwIfAborted();
+          const hi = Math.min(end, lo + config.pageDays - 1);
+          let complete = true;
+          for (let d = lo; d <= hi; d++)
+            if (!c.points.has(d)) {
+              complete = false;
+              break;
+            }
+          const last = c.checked.get(lo) ?? 0;
+          // Jüngste Schlusskurse und bestehende Lücken erneut prüfen.
+          if (
+            last &&
+            ((complete && hi < end - 2) ||
+              (today(last) === today(now) &&
+                now - last < config.historyInterval))
+          )
+            continue;
+          let available = false;
+          try {
+            const raw = await http.json(pageURL(lo, hi), signal);
+            if (!Array.isArray(raw)) throw Error("Ungültige Tagesdaten");
+            const rows = candles(raw, "Coinbase", lo, hi);
+            for (const row of rows) c.points.set(row.day, row);
+            available = raw.length === 0 || rows.length > 0;
+          } catch {
+            signal.throwIfAborted();
           }
+          if (
+            hi > end - 720 &&
+            (!available ||
+              !Array.from({ length: hi - lo + 1 }, (_, i) =>
+                c.points.has(lo + i),
+              ).every(Boolean))
+          ) {
+            if (!supplemental) {
+              try {
+                supplemental = candles(
+                  await http.json(krakenURL, signal),
+                  "Kraken",
+                  end - 719,
+                  end,
+                );
+              } catch {
+                signal.throwIfAborted();
+                supplemental = [];
+              }
+            }
+            for (const row of supplemental)
+              if (!c.points.has(row.day)) c.points.set(row.day, row);
+          }
+          if (!available) {
+            failed = true;
+            if (++consecutiveFailures >= 2) break;
+          } else {
+            consecutiveFailures = 0;
+            c.checked.set(lo, now);
+          }
+          if (pause) await delay(pause, signal);
+        }
+        return { failed };
+      }
 
-          tooltip.style.left = xCard + "px";
-          tooltip.style.visibility = "visible";
-          tooltip.style.opacity = 1;
+      // Bestand, Bewertung und Haltedauer
 
-          // vertical dashed line + x-dot (stay on the real x)
-          vline.style.left = xCardRaw + "px";
-          vline.style.top = rect.top - cardRect.top + "px";
-          vline.style.height = rect.height + "px";
-          vline.style.opacity = 1;
-
-          xdot.style.left = xCardRaw + "px";
-          xdot.style.top =
-            rect.top - cardRect.top + rect.height - chartMeta.padBottom + "px";
-          xdot.style.opacity = 1;
+      // Dezimalbeträge als ganze Zahl mit Zehnerexponent ablegen.
+      // Erst bei der Ausgabe oder für eine Verhältniszahl in Number umwandeln.
+      class Betrag {
+        constructor(value, exponent = 0) {
+          if (typeof value === "bigint") {
+            this.units = value;
+            this.exponent = exponent;
+            return;
+          }
+          const [digits, power = "0"] = String(value).toLowerCase().split("e");
+          const [whole, fraction = ""] = digits.split(".");
+          this.units = BigInt(whole + fraction);
+          this.exponent = Number(power) - fraction.length;
         }
 
-        canvas.addEventListener("mousemove", (e) => handlePos(e.clientX));
-        canvas.addEventListener("mouseleave", hide);
+        toNumber() {
+          return Number(this.units + "e" + this.exponent);
+        }
 
-        // Wheel zoom (desktop)
+        plus(value) {
+          const other = value instanceof Betrag ? value : new Betrag(value);
+          const scale = Math.min(this.exponent, other.exponent);
+          const left = this.units * 10n ** BigInt(this.exponent - scale);
+          const right = other.units * 10n ** BigInt(other.exponent - scale);
+          return new Betrag(left + right, scale);
+        }
+
+        minus(other) {
+          return this.plus(new Betrag(-other.units, other.exponent));
+        }
+
+        times(value) {
+          const other = new Betrag(value);
+          return new Betrag(
+            this.units * other.units,
+            this.exponent + other.exponent,
+          );
+        }
+
+        ratio(other) {
+          // Genügend Nachkommastellen auch bei stark verschiedenen Beträgen erhalten.
+          const shift = 24 + other.units.toString().length;
+          const quotient = (this.units * 10n ** BigInt(shift)) / other.units;
+          return new Betrag(
+            quotient,
+            this.exponent - other.exponent - shift,
+          ).toNumber();
+        }
+      }
+
+      function timeline(trades, history, end, current) {
+        if (!trades.length) return [];
+        let btc = new Betrag(0),
+          invested = new Betrag(0),
+          next = 0,
+          displayBtc = 0,
+          displayInvested = 0;
+        const points = [];
+        for (let day = trades[0].day; day <= end; day++) {
+          let buys = 0;
+          while (next < trades.length && trades[next].day === day) {
+            btc = btc.plus(trades[next].btc);
+            invested = invested.plus(trades[next].eur);
+            buys++;
+            next++;
+          }
+          if (buys) {
+            displayBtc = btc.toNumber();
+            displayInvested = invested.toNumber();
+          }
+          const market = day === end ? current : history.get(day);
+          const value = market ? btc.times(market.price) : null;
+          const profit = value?.minus(invested);
+          points.push({
+            day,
+            btc: displayBtc,
+            invested: displayInvested,
+            price: market?.price ?? null,
+            source: market
+              ? day === end
+                ? market.source
+                : "UTC-Schlusskurs · " + market.source
+              : "Kein Kurs",
+            value: value?.toNumber() ?? null,
+            profit: profit?.toNumber() ?? null,
+            percent:
+              profit && invested.units !== 0n
+                ? profit.times(100).ratio(invested)
+                : null,
+            buys,
+          });
+        }
+        return points;
+      }
+
+      function entryPrice(invested, btc) {
+        return btc > 0 ? new Betrag(invested).ratio(new Betrag(btc)) : null;
+      }
+
+      function holding(trades, day) {
+        let held = new Betrag(0),
+          total = new Betrag(0),
+          next = null;
+        for (const t of trades) {
+          const boundary = anniversaryPlusOne(t.day);
+          total = total.plus(t.btc);
+          if (day >= boundary) held = held.plus(t.btc);
+          else if (next === null || boundary < next) next = boundary;
+        }
+        return {
+          held: held.toNumber(),
+          percent: total.units === 0n ? null : held.times(100).ratio(total),
+          next,
+        };
+      }
+
+      // Diagramm, Tagesauswahl und Gesten
+
+      const names = {
+        value: "Portfoliowert",
+        profit: "Gewinn/Verlust",
+        price: "Bitcoin-Kurs",
+      };
+      const iso = (day) => new Date(day * DAY).toISOString().slice(0, 10);
+      function description(p) {
+        return [
+          dateLabel(p.day) + " · " + p.source,
+          "Portfoliowert " + eur(p.value),
+          "Investiert " + eur(p.invested),
+          "Bestand " + btc(p.btc),
+          "BTC/EUR " + eur(p.price),
+          "Gewinn/Verlust " + eur(p.profit) + " (" + percent(p.percent) + ")",
+          p.buys ? p.buys + (p.buys === 1 ? " Kauf" : " Käufe") : "",
+        ]
+          .filter(Boolean)
+          .join("\n");
+      }
+
+      function periodStart(range, end) {
+        const dt = new Date(end * DAY);
+        if (range === "YTD") return Date.UTC(dt.getUTCFullYear(), 0, 1) / DAY;
+        const months = {
+          "1M": 1,
+          "3M": 3,
+          "6M": 6,
+          "1Y": 12,
+          "5Y": 60,
+        };
+        if (!months[range]) return -Infinity;
+        const month = dt.getUTCMonth() - months[range];
+        const last = new Date(
+          Date.UTC(dt.getUTCFullYear(), month + 1, 0),
+        ).getUTCDate();
+        return (
+          Date.UTC(
+            dt.getUTCFullYear(),
+            month,
+            Math.min(dt.getUTCDate(), last),
+          ) / DAY
+        );
+      }
+
+      function portfolioChart() {
+        const canvas = el("chart"),
+          picker = el("read-day"),
+          tip = el("tip");
+        let points = [],
+          mode = "value",
+          range = "all",
+          lo = 0,
+          hi = 1,
+          selected = null;
+        const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+        const context = canvas.getContext("2d");
+        let plotLeft = 0,
+          plotWidth = 1;
+        let visible = [];
+        function xForDay(day) {
+          return (
+            plotLeft +
+            (hi === lo ? plotWidth / 2 : ((day - lo) * plotWidth) / (hi - lo))
+          );
+        }
+
+        function paintChart() {
+          const width = canvas.clientWidth;
+          const height = canvas.clientHeight;
+          if (!width || !height || !visible.length) return;
+          const density = window.devicePixelRatio || 1;
+          const pixelsX = Math.round(width * density);
+          const pixelsY = Math.round(height * density);
+          if (canvas.width !== pixelsX || canvas.height !== pixelsY) {
+            canvas.width = pixelsX;
+            canvas.height = pixelsY;
+          }
+          context.setTransform(density, 0, 0, density, 0, 0);
+          context.clearRect(0, 0, width, height);
+          context.font = '11px "Segoe UI", sans-serif';
+          const top = 12;
+          const bottom = height - 28;
+          const values = visible
+            .map((point) => point[mode])
+            .filter((value) => value !== null);
+          if (mode === "value")
+            for (const point of visible) values.push(point.invested);
+          if (!values.length) {
+            context.fillStyle = "#b0b5ac";
+            context.textAlign = "center";
+            context.fillText(
+              "Keine Kursdaten im Zeitraum",
+              width / 2,
+              height / 2,
+            );
+            return;
+          }
+          // Gleichmäßige EUR-Achse mit Platz für die breiteste Beschriftung.
+          const minimum = Math.min(...values);
+          const maximum = Math.max(...values);
+          const amplitude = maximum - minimum || Math.abs(maximum) * 0.1 || 1;
+          const tickTarget = amplitude / 4;
+          const magnitude = 10 ** Math.floor(Math.log10(tickTarget));
+          const step =
+            [1, 2, 2.5, 5, 10].find(
+              (factor) => factor * magnitude >= tickTarget,
+            ) * magnitude;
+          const low = Math.floor(minimum / step) * step;
+          const high = Math.max(low + step, Math.ceil(maximum / step) * step);
+          const yForValue = (value) =>
+            bottom - ((value - low) / (high - low)) * (bottom - top);
+          const axisFormat = new Intl.NumberFormat("de-DE", {
+            notation: Math.abs(high) >= 1e6 ? "compact" : "standard",
+            maximumFractionDigits: Math.min(
+              12,
+              Math.max(0, 1 - Math.floor(Math.log10(step))),
+            ),
+          });
+          const ticks = Array.from(
+            { length: Math.round((high - low) / step) + 1 },
+            (_, i) => {
+              const value = low + i * step;
+              return {
+                y: yForValue(value),
+                label: axisFormat.format(value) + " €",
+              };
+            },
+          );
+          const fullDate = hi - lo > 365;
+          const labelForDay = (day) =>
+            dateLabel(day).slice(0, fullDate ? 10 : 5);
+          const labelWidth = context.measureText(labelForDay(lo)).width;
+          plotLeft = Math.max(
+            labelWidth / 2 + 3,
+            ...ticks.map((t) => context.measureText(t.label).width + 10),
+          );
+          plotWidth = Math.max(1, width - plotLeft - labelWidth / 2 - 5);
+          context.textAlign = "right";
+          context.fillStyle = "#b0b5ac";
+          context.strokeStyle = "#343933";
+          context.lineWidth = 1;
+          for (const tick of ticks) {
+            context.fillText(tick.label, plotLeft - 8, tick.y + 4);
+            context.beginPath();
+            context.moveTo(plotLeft, tick.y);
+            context.lineTo(plotLeft + plotWidth, tick.y);
+            context.stroke();
+          }
+          context.textAlign = "center";
+          const intervals = Math.min(
+            hi - lo,
+            Math.max(1, Math.min(5, Math.floor(plotWidth / (labelWidth + 14)))),
+          );
+          for (let i = 0; i <= intervals; i++) {
+            const day =
+              lo + Math.round((i * (hi - lo)) / Math.max(1, intervals));
+            context.fillText(labelForDay(day), xForDay(day), height - 7);
+          }
+          context.save();
+          context.beginPath();
+          context.rect(plotLeft - 4, top - 5, plotWidth + 8, bottom - top + 10);
+          context.clip();
+          // Keine Verbindung über Tage ohne Kurs. Isolierte Kurse als Punkt zeigen.
+          function dot(x, y, radius, fill = true) {
+            context.beginPath();
+            context.arc(x, y, radius, 0, Math.PI * 2);
+            if (fill) context.fill();
+            else context.stroke();
+          }
+
+          function drawSegment(segment) {
+            if (!segment.length) return;
+            context.strokeStyle = "#ffa956";
+            context.fillStyle = "#ffa956";
+            context.lineWidth = 2;
+            if (segment.length === 1) {
+              dot(xForDay(segment[0].day), yForValue(segment[0][mode]), 3);
+              return;
+            }
+            context.beginPath();
+            for (const point of segment)
+              context.lineTo(xForDay(point.day), yForValue(point[mode]));
+            context.stroke();
+            context.lineTo(xForDay(segment.at(-1).day), bottom);
+            context.lineTo(xForDay(segment[0].day), bottom);
+            context.closePath();
+            context.fillStyle = "rgba(255,169,86,.065)";
+            context.fill();
+          }
+          let segment = [];
+          for (const point of visible) {
+            if (point[mode] === null) {
+              drawSegment(segment);
+              segment = [];
+            } else segment.push(point);
+          }
+          drawSegment(segment);
+          if (mode === "value") {
+            // Kapital ändert sich erst am jeweiligen Kauftag.
+            context.strokeStyle = "#b9bdab";
+            context.setLineDash([5, 5]);
+            context.lineWidth = 1.5;
+            let previous = visible[0].invested;
+            context.beginPath();
+            context.moveTo(xForDay(lo), yForValue(previous));
+            for (const point of visible) {
+              if (point.invested === previous) continue;
+              context.lineTo(xForDay(point.day), yForValue(previous));
+              context.lineTo(xForDay(point.day), yForValue(point.invested));
+              previous = point.invested;
+            }
+            context.lineTo(xForDay(hi), yForValue(previous));
+            context.stroke();
+            context.setLineDash([]);
+          }
+          context.fillStyle = "#ffae5d";
+          context.strokeStyle = "#ffae5d";
+          context.lineWidth = 1.5;
+          for (const point of visible) {
+            if (point.buys)
+              dot(
+                xForDay(point.day),
+                bottom - 6,
+                point.buys > 1 ? 4 : 2.6,
+                point.buys > 1,
+              );
+          }
+          if (selected !== null && selected >= lo && selected <= hi) {
+            const x = xForDay(selected);
+            context.strokeStyle = "#e7e7d9";
+            context.setLineDash([3, 4]);
+            context.beginPath();
+            context.moveTo(x, top);
+            context.lineTo(x, bottom);
+            context.stroke();
+            const value = visible[selected - lo][mode];
+            if (value !== null) dot(x, yForValue(value), 4);
+          }
+          context.restore();
+        }
+        new ResizeObserver(() => {
+          tip.hidden = true;
+          selected = null;
+          paintChart();
+        }).observe(canvas.parentElement);
+        const first = () => points[0]?.day ?? 0,
+          last = () => points.at(-1)?.day ?? 1;
+        function hide() {
+          if (selected !== null) {
+            selected = null;
+            paintChart();
+          }
+          tip.hidden = true;
+        }
+
+        function inspect(day, show = true) {
+          const p = points[Math.round(day) - first()];
+          if (!p) return;
+          selected = p.day;
+          picker.value = iso(p.day);
+          put("day-text", description(p));
+          paintChart();
+          if (!show) {
+            tip.hidden = true;
+            return;
+          }
+          put("tip", description(p));
+          tip.hidden = false;
+          const px = xForDay(p.day),
+            limit = canvas.clientWidth - tip.offsetWidth - 4;
+          tip.style.left =
+            clamp(
+              px < canvas.clientWidth / 2 ? px + 12 : px - tip.offsetWidth - 12,
+              4,
+              Math.max(4, limit),
+            ) + "px";
+          tip.style.top = "3px";
+        }
+
+        function draw() {
+          visible = points.slice(
+            Math.max(0, lo - first()),
+            Math.max(0, hi - first() + 1),
+          );
+          selected = null;
+          tip.hidden = true;
+          paintChart();
+          put(
+            "window",
+            points.length
+              ? dateLabel(lo) + " – " + dateLabel(hi)
+              : "Keine Bewertungsdaten",
+          );
+          el("cost-key").hidden = mode !== "value";
+          put("line-label", names[mode]);
+          for (const b of document.querySelectorAll("[data-range]")) {
+            b.setAttribute("aria-pressed", String(b.dataset.range === range));
+            b.disabled =
+              !points.length ||
+              (b.dataset.range === "5Y" && first() > periodStart("5Y", last()));
+          }
+        }
+
+        function choose(r) {
+          range = r;
+          hi = last();
+          lo = Math.max(first(), periodStart(r, hi));
+          draw();
+        }
+
+        function windowAt(center, span) {
+          const width = clamp(
+            Math.round(span),
+            Math.min(3, last() - first()),
+            last() - first(),
+          );
+          lo = clamp(Math.round(center - width / 2), first(), last() - width);
+          hi = lo + width;
+          range = "custom";
+          draw();
+        }
+        document.querySelector(".ranges").addEventListener("click", (e) => {
+          const b = e.target.closest("button[data-range]");
+          if (b) choose(b.dataset.range);
+        });
+        el("mode").addEventListener("change", (e) => {
+          mode = e.target.value;
+          draw();
+        });
+        picker.addEventListener("input", () => {
+          if (picker.value) inspect(Date.parse(picker.value) / DAY, false);
+        });
+        function dayAt(clientX) {
+          return clamp(
+            Math.round(
+              lo +
+                ((clientX - canvas.getBoundingClientRect().left - plotLeft) /
+                  plotWidth) *
+                  (hi - lo),
+            ),
+            lo,
+            hi,
+          );
+        }
         canvas.addEventListener(
           "wheel",
           (e) => {
-            if (!chartMeta.rect || !chartMeta.points.length) return;
+            if (!points.length) return;
             e.preventDefault();
-
-            const rect = canvas.getBoundingClientRect();
-            const padLeft = chartMeta.padLeft;
-            const plotW =
-              chartMeta.rect.width - chartMeta.padLeft - chartMeta.padRight;
-
-            let xLocal = e.clientX - rect.left;
-            xLocal = clamp(xLocal, padLeft, padLeft + plotW);
-            const tCenter =
-              chartMeta.minX +
-              ((xLocal - padLeft) / plotW) * (chartMeta.maxX - chartMeta.minX);
-
-            const factor = e.deltaY > 0 ? 1.15 : 0.87;
-            let win = (view.maxX - view.minX) * factor;
-            const minWin = 7 * 86400 * 1000;
-            win = Math.max(minWin, win);
-
-            let newMin = tCenter - win / 2;
-            let newMax = tCenter + win / 2;
-
-            const allMin = chartMeta.allMinX,
-              allMax = chartMeta.allMaxX;
-            if (newMin < allMin) {
-              newMax += allMin - newMin;
-              newMin = allMin;
-            }
-            if (newMax > allMax) {
-              newMin -= newMax - allMax;
-              newMax = allMax;
-            }
-            newMin = Math.max(allMin, newMin);
-            newMax = Math.min(allMax, newMax);
-
-            view.minX = newMin;
-            view.maxX = newMax;
-            view.activeRange = "custom";
-            setActiveRangeUI("");
-
-            drawChart(seriesRef.current, seriesRef.trades);
-            handlePos(e.clientX);
-          },
-          { passive: false },
-        );
-
-        // Touch hover + pinch zoom
-        let pinch = {
-          active: false,
-          startDist: 0,
-          startMin: 0,
-          startMax: 0,
-          startCenter: 0,
-        };
-
-        const dist = (t1, t2) => {
-          const dx = t1.clientX - t2.clientX;
-          const dy = t1.clientY - t2.clientY;
-          return Math.sqrt(dx * dx + dy * dy);
-        };
-        const midX = (t1, t2) => (t1.clientX + t2.clientX) / 2;
-
-        canvas.addEventListener(
-          "touchstart",
-          (e) => {
-            if (!chartMeta.rect || !chartMeta.points.length) return;
-            lockScroll();
-
-            if (e.touches.length === 1) {
-              e.preventDefault();
-              handlePos(e.touches[0].clientX);
-            } else if (e.touches.length === 2) {
-              e.preventDefault();
-              pinch.active = true;
-              pinch.startDist = dist(e.touches[0], e.touches[1]);
-              pinch.startMin = view.minX;
-              pinch.startMax = view.maxX;
-
-              const rect = canvas.getBoundingClientRect();
-              const padLeft = chartMeta.padLeft;
-              const plotW =
-                chartMeta.rect.width - chartMeta.padLeft - chartMeta.padRight;
-
-              let mx = midX(e.touches[0], e.touches[1]) - rect.left;
-              mx = clamp(mx, padLeft, padLeft + plotW);
-              pinch.startCenter =
-                chartMeta.minX +
-                ((mx - padLeft) / plotW) * (chartMeta.maxX - chartMeta.minX);
-            }
-          },
-          { passive: false },
-        );
-
-        canvas.addEventListener(
-          "touchmove",
-          (e) => {
-            if (!chartMeta.rect || !chartMeta.points.length) return;
-
-            if (e.touches.length === 1 && !pinch.active) {
-              e.preventDefault();
-              handlePos(e.touches[0].clientX);
-              return;
-            }
-
-            if (e.touches.length === 2) {
-              e.preventDefault();
-
-              const dNow = dist(e.touches[0], e.touches[1]);
-              const scale = pinch.startDist / Math.max(10, dNow);
-              const baseWin = pinch.startMax - pinch.startMin;
-
-              let newWin = baseWin * scale;
-              const minWin = 7 * 86400 * 1000;
-              newWin = Math.max(minWin, newWin);
-
-              const center =
-                pinch.startCenter || (pinch.startMin + pinch.startMax) / 2;
-              let newMin = center - newWin / 2;
-              let newMax = center + newWin / 2;
-
-              const allMin = chartMeta.allMinX,
-                allMax = chartMeta.allMaxX;
-              if (newMin < allMin) {
-                newMax += allMin - newMin;
-                newMin = allMin;
-              }
-              if (newMax > allMax) {
-                newMin -= newMax - allMax;
-                newMax = allMax;
-              }
-              newMin = Math.max(allMin, newMin);
-              newMax = Math.min(allMax, newMax);
-
-              view.minX = newMin;
-              view.maxX = newMax;
-              view.activeRange = "custom";
-              setActiveRangeUI("");
-
-              drawChart(seriesRef.current, seriesRef.trades);
-              handlePos(midX(e.touches[0], e.touches[1]));
-            }
-          },
-          { passive: false },
-        );
-
-        canvas.addEventListener(
-          "touchend",
-          (e) => {
-            if (e.touches.length === 0) {
-              pinch.active = false;
-              hide();
-              unlockScroll();
-            } else if (e.touches.length === 1) {
-              pinch.active = false;
-              handlePos(e.touches[0].clientX);
-            }
-          },
-          { passive: true },
-        );
-
-        canvas.addEventListener(
-          "touchcancel",
-          () => {
-            pinch.active = false;
-            hide();
-            unlockScroll();
-          },
-          { passive: true },
-        );
-
-        return { hide };
-      }
-
-      // =========================
-      // 7) MAIN
-      // =========================
-      async function main() {
-        const tradesRaw = await loadTrades();
-        if (!tradesRaw) return;
-
-        // normalize trades
-        let trades = tradesRaw
-          .map((t) => ({
-            date: t.date,
-            dateNorm: normalizeMiddayUTC(t.date),
-            btc: Number(t.btc),
-            eur: Number(t.eur),
-          }))
-          .filter(
-            (t) =>
-              isFinite(t.btc) &&
-              isFinite(t.eur) &&
-              t.btc > 0 &&
-              t.eur > 0 &&
-              !isNaN(t.dateNorm.getTime()),
-          );
-
-        if (!trades.length) {
-          document.getElementById("status").innerHTML =
-            '<div class="statusChip">Keine Trades in JSON gefunden (Datum/Format prüfen)</div>';
-          return;
-        }
-
-        trades.sort((a, b) => a.dateNorm - b.dateNorm);
-
-        const totalInvested = trades.reduce((s, t) => s + t.eur, 0);
-        const totalBtc = trades.reduce((s, t) => s + t.btc, 0);
-        const avgEntryPrice = totalInvested / totalBtc;
-        const firstTradeMs = normalizeMiddayUTC(trades[0].dateNorm).getTime();
-
-        // Build trades table
-        const body = document.getElementById("tradesBody");
-        body.innerHTML = "";
-        for (let i = 0; i < trades.length; i++) {
-          const t = trades[i];
-          const pricePerBtc = t.eur / t.btc;
-          const tr = document.createElement("tr");
-          tr.innerHTML =
-            "<td>" +
-            fmtDate(t.date) +
-            "</td>" +
-            "<td>" +
-            fmtBtc(t.btc) +
-            "</td>" +
-            "<td>" +
-            fmtEur(t.eur) +
-            "</td>" +
-            "<td>" +
-            fmtEur(pricePerBtc) +
-            " / BTC</td>" +
-            '<td><span class="pill">' +
-            (i === 0 ? "Erster Kauf" : "DCA #" + (i + 1)) +
-            "</span></td>";
-          body.appendChild(tr);
-        }
-
-        // Static snapshot parts
-        document.getElementById("totalBtc").textContent = fmtBtc(totalBtc);
-        document.getElementById("totalInvested").textContent =
-          fmtEur(totalInvested);
-        document.getElementById("avgPrice").textContent =
-          fmtEur(avgEntryPrice) + " / BTC";
-
-        // FIFO tax-free (simple: amount held >= 366 days; no sells modeled)
-        function calcTaxFree(nowDate, price) {
-          const cutoff = new Date(nowDate);
-          cutoff.setDate(cutoff.getDate() - 366);
-          let tfBtc = 0;
-          let nextUnlock = null;
-
-          for (const t of trades) {
-            if (t.dateNorm <= cutoff) tfBtc += t.btc;
-            else {
-              const unlock = new Date(t.dateNorm);
-              unlock.setDate(unlock.getDate() + 366);
-              if (!nextUnlock || unlock < nextUnlock) nextUnlock = unlock;
-            }
-          }
-
-          tfBtc = Math.max(0, Math.min(totalBtc, tfBtc));
-          return { tfBtc, tfValue: tfBtc * price, nextUnlock };
-        }
-
-        // IMPORTANT FIX: history must start at first trade date (also in manual mode)
-        function filterHistoryToFirstTrade(hist) {
-          if (!hist || !hist.length) return [];
-          const startSec = Math.floor(
-            normalizeMiddayUTC(firstTradeMs).getTime() / 1000,
-          );
-          const endSec = Math.floor(
-            normalizeMiddayUTC(Date.now()).getTime() / 1000,
-          );
-          return hist.filter(
-            (pt) =>
-              isFinite(pt.t) &&
-              isFinite(pt.p) &&
-              pt.p > 0 &&
-              pt.t >= startSec &&
-              pt.t <= endSec,
-          );
-        }
-
-        // Build portfolio series: cumulative BTC & invested at each history point
-        function buildPortfolioSeries(histSec, spotPrice) {
-          histSec.sort((a, b) => a.t - b.t);
-
-          const tradeTimes = trades.map((t) => t.dateNorm.getTime());
-          let ti = 0;
-          let cumBtc = 0;
-          let cumInv = 0;
-
-          const series = [];
-          for (const pt of histSec) {
-            const tMs = pt.t * 1000;
-            const price = pt.p;
-
-            while (ti < trades.length && tradeTimes[ti] <= tMs) {
-              cumBtc += trades[ti].btc;
-              cumInv += trades[ti].eur;
-              ti++;
-            }
-
-            series.push({ tMs, value: cumBtc * price, invested: cumInv });
-          }
-
-          // add "today" point with spot price
-          const nowMs = normalizeMiddayUTC(Date.now()).getTime();
-          const lastMs = series.length ? series[series.length - 1].tMs : 0;
-          if (
-            spotPrice &&
-            isFinite(spotPrice) &&
-            nowMs > lastMs + 12 * 3600 * 1000
-          ) {
-            while (ti < trades.length && tradeTimes[ti] <= nowMs) {
-              cumBtc += trades[ti].btc;
-              cumInv += trades[ti].eur;
-              ti++;
-            }
-            series.push({
-              tMs: nowMs,
-              value: cumBtc * spotPrice,
-              invested: cumInv,
-            });
-          }
-
-          return series;
-        }
-
-        // Range buttons
-        const seriesRef = { current: [], trades };
-        const hover = setupHoverAndZoom(seriesRef);
-
-        function applyRange(rangeVal) {
-          if (!seriesRef.current.length) return;
-
-          const allMin = chartMeta.allMinX,
-            allMax = chartMeta.allMaxX;
-          if (rangeVal === "all" || rangeVal === "reset") {
-            view.minX = null;
-            view.maxX = null;
-            view.activeRange = "all";
-            setActiveRangeUI("all");
-            drawChart(seriesRef.current, trades);
-            return;
-          }
-
-          const days = Number(rangeVal);
-          if (!isFinite(days) || days <= 0) return;
-
-          const winMs = days * 86400 * 1000;
-          view.minX = Math.max(allMin, allMax - winMs);
-          view.maxX = allMax;
-          view.activeRange = rangeVal;
-
-          setActiveRangeUI(rangeVal);
-          drawChart(seriesRef.current, trades);
-        }
-
-        document
-          .getElementById("rangeControls")
-          .addEventListener("click", (e) => {
-            const btn = e.target.closest(".rbtn");
-            if (!btn) return;
-            if (btn.dataset.range === "reset") {
-              applyRange("all");
-              return;
-            }
-            applyRange(btn.dataset.range);
-          });
-
-        // Render
-        let lastKnownPrice = null;
-
-        function renderWithPrice(
-          price,
-          sourceText,
-          hintText,
-          tagText,
-          histSec,
-        ) {
-          const portfolioValue = price * totalBtc;
-          const pl = portfolioValue - totalInvested;
-          const plPercent = (pl / totalInvested) * 100;
-
-          document.getElementById("currentPrice").textContent =
-            fmtEur(price) + " / BTC";
-          document.getElementById("portfolioValueBig").textContent =
-            fmtEur(portfolioValue);
-
-          const plValueEl = document.getElementById("plValue");
-          const plPercentEl = document.getElementById("plPercent");
-          plValueEl.textContent = fmtEur(pl);
-          plPercentEl.textContent =
-            (pl >= 0 ? "+" : "") + plPercent.toFixed(2) + " %";
-          plValueEl.className = pl >= 0 ? "pl-positive" : "pl-negative";
-          plPercentEl.className = pl >= 0 ? "pl-positive" : "pl-negative";
-
-          document.getElementById("priceSource").textContent = sourceText;
-          document.getElementById("priceHint").textContent = hintText;
-
-          // tax-free
-          const tf = calcTaxFree(new Date(), price);
-          const tfPct = totalBtc > 0 ? (tf.tfBtc / totalBtc) * 100 : 0;
-          document.getElementById("taxFreeBtc").textContent =
-            fmtBtc(tf.tfBtc) + " (" + tfPct.toFixed(1) + "%)";
-          document.getElementById("taxFreeValue").textContent = fmtEur(
-            tf.tfValue,
-          );
-          let tfHint =
-            "Haltedauer ≥ 366 Tage (aus Käufen). Ohne Verkäufe – FIFO wird relevant, wenn du verkaufst.";
-          if (tf.nextUnlock)
-            tfHint += " Nächster „Unlock“: " + fmtDate(tf.nextUnlock) + ".";
-          document.getElementById("taxFreeHint").textContent = tfHint;
-
-          // chart
-          const filtered = filterHistoryToFirstTrade(histSec || []);
-          if (filtered.length >= 2) {
-            const series = buildPortfolioSeries(filtered, price);
-            seriesRef.current = series;
-
-            if (view.activeRange === "all") {
-              view.minX = null;
-              view.maxX = null;
-              setActiveRangeUI("all");
-            }
-
-            drawChart(series, trades);
-
-            if (
-              view.activeRange &&
-              view.activeRange !== "all" &&
-              view.activeRange !== "custom"
-            ) {
-              applyRange(view.activeRange);
-            }
-          } else {
-            seriesRef.current = [];
-            drawChart([], trades);
-          }
-
-          const base = new Intl.DateTimeFormat("de-DE", {
-            dateStyle: "short",
-            timeStyle: "medium",
-          }).format(new Date());
-          document.getElementById("lastUpdated").textContent = tagText
-            ? base + " – " + tagText
-            : "Zuletzt aktualisiert: " + base;
-        }
-
-        async function updateDashboard() {
-          const priceSourceEl = document.getElementById("priceSource");
-          const priceHintEl = document.getElementById("priceHint");
-          const manualHintEl = document.getElementById("manualHint");
-
-          priceSourceEl.textContent = "Kurs wird geladen…";
-          priceHintEl.textContent = "Verbinde mit Kurs-APIs…";
-          document.getElementById("currentPrice").textContent = "…";
-          manualHintEl.classList.remove("manual-hint-error");
-          manualHintEl.textContent = "Wird nur genutzt, wenn du ihn setzt.";
-
-          try {
-            const price = await fetchCurrentPriceEUR();
-            lastKnownPrice = price;
-
-            const hist = await getHistoricalDailyPricesEUR(
-              firstTradeMs,
-              Date.now(),
+            windowAt(
+              dayAt(e.clientX),
+              (hi - lo) * (e.deltaY > 0 ? 1.35 : 0.72),
             );
-            renderWithPrice(
-              price,
-              "Live BTC/EUR (Spot) + Historie",
-              "Chart startet ab deinem ersten Kaufdatum.",
-              "Live + History",
-              hist,
-            );
-          } catch (err) {
-            console.error("API-Fehler:", err);
-
-            // Try cache fallback for history
-            let hist = [];
-            try {
-              const c = readHistoryCache();
-              if (c && Array.isArray(c.points)) {
-                hist = c.points
-                  .map((r) => ({ t: Number(r[0]), p: Number(r[1]) }))
-                  .filter((pt) => isFinite(pt.t) && isFinite(pt.p));
-              }
-            } catch (_) {}
-
-            if (lastKnownPrice !== null) {
-              renderWithPrice(
-                lastKnownPrice,
-                "APIs aktuell nicht erreichbar – letzter Kurs",
-                "Chart nutzt Cache-Historie (ab erstem Kaufdatum gefiltert).",
-                "fallback",
-                hist,
-              );
-            } else {
-              document.getElementById("currentPrice").textContent =
-                "Kein Kurs verfügbar";
-              document.getElementById("portfolioValueBig").textContent = "–";
-              document.getElementById("plValue").textContent = "–";
-              document.getElementById("plPercent").textContent = "–";
-              priceSourceEl.textContent = "Keine Kursdaten";
-              priceHintEl.textContent =
-                "APIs nicht erreichbar. Bitte Kurs oben manuell eingeben.";
-
-              drawChart([], trades);
-
-              manualHintEl.classList.add("manual-hint-error");
-              manualHintEl.textContent =
-                "APIs sind down. Gib oben einen Kurs in EUR/BTC ein und klicke auf „Setzen“.";
-            }
+          },
+          { passive: false },
+        );
+        const pointers = new Map();
+        let anchor = 0,
+          startLo = 0,
+          span = 1,
+          distance = 0,
+          moved = false;
+        canvas.addEventListener("pointerdown", (e) => {
+          if (!points.length) return;
+          pointers.set(e.pointerId, e.clientX);
+          canvas.setPointerCapture(e.pointerId);
+          anchor = e.clientX;
+          startLo = lo;
+          span = hi - lo;
+          moved = false;
+          if (pointers.size === 2) {
+            const [a, b] = pointers.values();
+            distance = Math.abs(b - a);
           }
-        }
-
-        function applyManualPrice() {
-          const input = document.getElementById("manualPrice");
-          const manualHintEl = document.getElementById("manualHint");
-          const value = parseFloat(String(input.value).replace(",", "."));
-
-          if (!isFinite(value) || value <= 0) {
-            manualHintEl.classList.add("manual-hint-error");
-            manualHintEl.textContent =
-              "Bitte einen gültigen Kurs in EUR/BTC eingeben.";
-            return;
-          }
-
-          lastKnownPrice = value;
-          manualHintEl.classList.remove("manual-hint-error");
-          manualHintEl.textContent = "Manueller Kurs ist aktiv.";
-
-          // Even in manual mode, history is filtered to first trade date.
-          let hist = [];
-          try {
-            const c = readHistoryCache();
-            if (c && Array.isArray(c.points)) {
-              hist = c.points
-                .map((r) => ({ t: Number(r[0]), p: Number(r[1]) }))
-                .filter((pt) => isFinite(pt.t) && isFinite(pt.p));
-            }
-          } catch (_) {}
-
-          renderWithPrice(
-            value,
-            "Manuell gesetzter Kurs",
-            "Chart startet ab deinem ersten Kaufdatum.",
-            "manuell",
-            hist,
-          );
-        }
-
-        // expose API
-        window.refreshBitcoinDashboard = updateDashboard;
-
-        // Events
-        document
-          .getElementById("refreshButton")
-          .addEventListener("click", updateDashboard);
-        document
-          .getElementById("applyManual")
-          .addEventListener("click", applyManualPrice);
-
-        window.addEventListener("resize", () => {
-          if (seriesRef.current.length) drawChart(seriesRef.current, trades);
-          hover.hide();
+          inspect(dayAt(e.clientX));
         });
-
-        // Init
-        updateDashboard();
-        setInterval(updateDashboard, 5 * 60 * 1000);
+        canvas.addEventListener("pointermove", (e) => {
+          if (!points.length) return;
+          if (!pointers.has(e.pointerId)) {
+            if (e.pointerType === "mouse") inspect(dayAt(e.clientX));
+            return;
+          }
+          pointers.set(e.pointerId, e.clientX);
+          if (pointers.size === 2) {
+            const [a, b] = pointers.values();
+            windowAt(
+              dayAt((a + b) / 2),
+              (span * distance) / Math.max(8, Math.abs(a - b)),
+            );
+            moved = true;
+          } else if (Math.abs(e.clientX - anchor) > 5) {
+            moved = true;
+            windowAt(
+              startLo +
+                span / 2 -
+                ((e.clientX - anchor) * span) / Math.max(1, plotWidth),
+              span,
+            );
+          }
+        });
+        canvas.addEventListener("pointerup", (e) => {
+          pointers.delete(e.pointerId);
+          if (moved) hide();
+          if (pointers.size) {
+            anchor = [...pointers.values()][0];
+            startLo = lo;
+            span = hi - lo;
+          }
+        });
+        const cancel = () => {
+          pointers.clear();
+          hide();
+        };
+        canvas.addEventListener("pointercancel", cancel);
+        canvas.addEventListener("pointerleave", (event) => {
+          if (event.pointerType === "mouse" && !pointers.size) hide();
+        });
+        document.addEventListener("pointerdown", (event) => {
+          if (event.target !== canvas && selected !== null) hide();
+        });
+        document.addEventListener("visibilitychange", cancel);
+        canvas.addEventListener("keydown", (e) => {
+          if (!points.length) return;
+          if (e.key === "Escape") {
+            hide();
+            return;
+          }
+          if (["ArrowRight", "ArrowLeft", "Home", "End"].includes(e.key)) {
+            e.preventDefault();
+            inspect(
+              e.key === "Home"
+                ? lo
+                : e.key === "End"
+                  ? hi
+                  : clamp(
+                      (selected ?? lo) + (e.key === "ArrowRight" ? 1 : -1),
+                      lo,
+                      hi,
+                    ),
+            );
+          }
+          if (e.key === "+" || e.key === "-") {
+            e.preventDefault();
+            windowAt(
+              selected ?? (lo + hi) / 2,
+              (hi - lo) * (e.key === "+" ? 0.75 : 1.35),
+            );
+          }
+        });
+        return (next, pending = false) => {
+          points = next;
+          picker.disabled = !points.length;
+          for (const selector of [
+            ".plot",
+            ".legend",
+            ".chart-toolbar",
+            ".day-detail",
+            "#mode",
+          ]) {
+            document.querySelector(selector).hidden =
+              !points.length && !pending;
+          }
+          canvas.style.visibility = points.length ? "visible" : "hidden";
+          if (points.length) {
+            picker.min = iso(first());
+            picker.max = iso(last());
+            const ref = clamp(
+              Math.round(Date.parse(picker.value) / DAY) || last(),
+              first(),
+              last(),
+            );
+            picker.value = iso(ref);
+            put("day-text", description(points[ref - first()]));
+          } else {
+            picker.value = "";
+            put("day-text", "Keine Tageswerte verfügbar.");
+          }
+          if (range === "custom" && points.length) {
+            lo = clamp(lo, first(), last());
+            hi = clamp(hi, lo, last());
+            draw();
+          } else choose(range === "custom" ? "all" : range);
+        };
       }
 
-      main();
+      // Sortierbare Kaufhistorie
+
+      function purchaseTable() {
+        let trades = [],
+          sorted = [],
+          sort = "day",
+          dir = -1,
+          page = 0;
+        function render() {
+          const start = page * config.pageSize,
+            items = sorted.slice(start, start + config.pageSize);
+          const rows = document.createDocumentFragment();
+          for (const t of items) {
+            const tr = document.createElement("tr");
+            for (const text of [
+              dateLabel(t.day),
+              btc(Number(t.btc)),
+              eur(Number(t.eur)),
+              eur(Number(t.eur) / Number(t.btc)),
+            ]) {
+              const td = document.createElement("td");
+              td.textContent = text;
+              tr.append(td);
+            }
+            rows.append(tr);
+          }
+          el("rows").replaceChildren(rows);
+          put(
+            "table-count",
+            trades.length +
+              " " +
+              (trades.length === 1 ? "Transaktion" : "Transaktionen"),
+          );
+          put(
+            "page-label",
+            trades.length
+              ? start +
+                  1 +
+                  "–" +
+                  (start + items.length) +
+                  " von " +
+                  trades.length
+              : "Keine Käufe verfügbar",
+          );
+          el("prev").disabled = page === 0;
+          el("next").disabled = start + items.length >= trades.length;
+          el("last-page").hidden = trades.length <= config.pageSize * 4;
+          el("last-page").disabled = start + items.length >= trades.length;
+          for (const btn of document.querySelectorAll("[data-sort]")) {
+            const active = btn.dataset.sort === sort;
+            btn
+              .closest("th")
+              .setAttribute(
+                "aria-sort",
+                active ? (dir > 0 ? "ascending" : "descending") : "none",
+              );
+            btn.lastElementChild.textContent = active
+              ? dir > 0
+                ? " ↑"
+                : " ↓"
+              : "";
+          }
+        }
+
+        function order() {
+          const key = (t) =>
+            sort === "rate"
+              ? new Betrag(t.eur).ratio(new Betrag(t.btc))
+              : Number(t[sort]);
+          sorted = trades
+            .map((t) => ({ t, key: key(t) }))
+            .sort((a, b) => dir * (a.key - b.key) || b.t.order - a.t.order)
+            .map((x) => x.t);
+          page = Math.min(
+            page,
+            Math.max(0, Math.ceil(sorted.length / config.pageSize) - 1),
+          );
+          render();
+        }
+        for (const btn of document.querySelectorAll("[data-sort]"))
+          btn.onclick = () => {
+            const next = btn.dataset.sort;
+            dir = sort === next ? -dir : -1;
+            sort = next;
+            page = 0;
+            order();
+          };
+        el("prev").onclick = () => {
+          page--;
+          render();
+        };
+        el("next").onclick = () => {
+          page++;
+          render();
+        };
+        el("last-page").onclick = () => {
+          page = Math.max(0, Math.ceil(sorted.length / config.pageSize) - 1);
+          render();
+        };
+        return (data) => {
+          trades = data;
+          order();
+        };
+      }
+
+      // Ansicht aktualisieren und Ereignisse verbinden
+
+      function start() {
+        const showTable = purchaseTable(),
+          http = new MarketHTTP();
+        let showChart;
+        const life = new AbortController();
+        let storage;
+        try {
+          storage = window.localStorage;
+        } catch {
+          /* Der Browser sperrt den dauerhaften Speicher. */
+        }
+        const market = storage ? readCache(storage) : emptyCache();
+        let trades = [],
+          known = false,
+          invalid = [],
+          manual = null;
+        let tradeError = "",
+          spotFailed = false,
+          cacheOnly = !!market.quote,
+          historyFailed = false,
+          historyBusy = false;
+        let spotJob = null,
+          historyJob = null,
+          purchaseRequest = null;
+        let lastSpotAttempt = 0,
+          lastHistoryAttempt = 0,
+          renderDay = today();
+        const save = () => {
+          if (storage) writeCache(storage, market);
+        };
+        let pendingFrame = false;
+        function render() {
+          if (pendingFrame) return;
+          pendingFrame = true;
+          requestAnimationFrame(() => {
+            pendingFrame = false;
+            paint();
+          });
+        }
+
+        function paint() {
+          const day = today();
+          renderDay = day;
+          const q = market.quote;
+          const old = q && !fresh(q);
+          const origin =
+            manual !== null
+              ? "Manuell"
+              : !q
+                ? "Kein Spotkurs"
+                : old
+                  ? "Veraltet · " + q.source
+                  : spotFailed || cacheOnly
+                    ? "Gespeichert · " + q.source
+                    : "Spot · " + q.source;
+          el("gecko").hidden = manual !== null || q?.source !== "CoinGecko";
+          const value = manual ?? q?.price ?? null;
+          const points = timeline(
+            trades,
+            market.points,
+            day,
+            value === null ? null : { price: value, source: origin },
+          );
+          const p = points.at(-1),
+            empty = known && !trades.length && !invalid.length;
+          const pnl = p?.profit ?? (empty ? 0 : null),
+            pc = p?.percent ?? null;
+          put("value", eur(p?.value ?? (empty ? 0 : null)));
+          put(
+            "pl",
+            sign(pnl) +
+              eur(pnl) +
+              (pc === null ? "" : "  (" + sign(pc) + percent(pc) + ")"),
+          );
+          el("pl").className = pnl === null ? "" : pnl < 0 ? "down" : "up";
+          put("balance", btc(p?.btc ?? (empty ? 0 : null)));
+          put("invested", eur(p?.invested ?? (empty ? 0 : null)));
+          put("avg", eur(entryPrice(p?.invested ?? 0, p?.btc ?? 0)));
+          put("count", known ? String(trades.length) : "—");
+          put("price", eur(value));
+          const timeLabel = (t) =>
+            new Intl.DateTimeFormat("de-DE", {
+              dateStyle: "short",
+              timeStyle: "short",
+            }).format(t);
+          put(
+            "origin",
+            origin + (q && manual === null ? " · " + timeLabel(q.time) : ""),
+          );
+          put("asof", q ? "Letzter Abruf " + timeLabel(q.fetched) : "");
+          const warnings = [
+            tradeError +
+              (tradeError && known
+                ? " Letzter geladener Bestand wird angezeigt."
+                : ""),
+            invalid.length
+              ? "Teilbestand: " +
+                invalid.length +
+                " ungültige Zeile(n), darunter Position " +
+                invalid.slice(0, 4).join(", ") +
+                ". Kennzahlen enthalten nur gültige Käufe."
+              : "",
+            empty ? "Dieses Portfolio enthält noch keine Käufe." : "",
+            spotFailed && manual === null
+              ? q
+                ? "Kursabruf fehlgeschlagen. Bewertung zum gespeicherten Kurs."
+                : "Kein Spotkurs verfügbar. Die manuelle Bewertung ist unter „Haltedauer und Kursbewertung“ erreichbar."
+              : "",
+          ].filter(Boolean);
+          put("notice", warnings.join(" "));
+          el("notice").hidden = !warnings.length;
+          if (points.length) {
+            el("chart-block").classList.remove("waiting", "empty");
+            showChart ??= portfolioChart();
+            showChart(points);
+          } else {
+            el("chart-block").classList.toggle(
+              "waiting",
+              !known && !tradeError,
+            );
+            el("chart-block").classList.toggle("empty", known || !!tradeError);
+            if (showChart) showChart(points, !known && !tradeError);
+            else
+              put("window", known || tradeError ? "Keine Bewertungsdaten" : "");
+          }
+          if (!known) {
+            put("table-count", "");
+            put(
+              "page-label",
+              tradeError
+                ? "Kaufhistorie nicht verfügbar"
+                : "Kaufdaten werden geladen …",
+            );
+          }
+          const gaps = points.filter(
+            (p) => p.day < day && p.price === null,
+          ).length;
+          put(
+            "gaps",
+            !points.length
+              ? ""
+              : [
+                  historyBusy ? "Tageskurse werden geladen …" : "",
+                  historyFailed
+                    ? "Historie derzeit nur eingeschränkt abrufbar."
+                    : "",
+                  !historyBusy && gaps
+                    ? gaps +
+                      (gaps === 1 ? " Tag" : " Tage") +
+                      " ohne Schlusskurs. Kurslinien sind an diesen Stellen unterbrochen."
+                    : "",
+                ]
+                  .filter(Boolean)
+                  .join(" "),
+          );
+          const h = holding(trades, day);
+          put("held", known && (trades.length || empty) ? btc(h.held) : "—");
+          put(
+            "holding",
+            trades.length
+              ? [
+                  percent(h.percent) + " des Bestands",
+                  value !== null ? eur(h.held * value) : "",
+                  h.next ? "Nächste Grenze am " + dateLabel(h.next) : "",
+                ]
+                  .filter(Boolean)
+                  .join(" · ")
+              : "",
+          );
+          el("auto").disabled = manual === null;
+        }
+
+        async function purchases() {
+          purchaseRequest?.abort();
+          const ctl = new AbortController();
+          purchaseRequest = ctl;
+          const timer = setTimeout(() => ctl.abort(), config.timeout);
+          try {
+            const data = await loadTrades(location.search, ctl.signal);
+            if (purchaseRequest !== ctl) return;
+            trades = data.trades;
+            invalid = data.invalid;
+            known = true;
+            tradeError = "";
+            showTable(trades);
+          } catch (error) {
+            if (purchaseRequest !== ctl) return;
+            tradeError =
+              error instanceof Error
+                ? error.message
+                : "Kaufdatei nicht erreichbar.";
+          } finally {
+            clearTimeout(timer);
+            if (purchaseRequest === ctl) {
+              purchaseRequest = null;
+              render();
+            }
+          }
+        }
+
+        function spot() {
+          if (spotJob) return spotJob;
+          lastSpotAttempt = Date.now();
+          spotJob = fetchQuote(http, life.signal)
+            .then((q) => {
+              if (!market.quote || q.time >= market.quote.time) {
+                market.quote = q;
+                cacheOnly = false;
+                save();
+              }
+              spotFailed = false;
+            })
+            .catch(() => {
+              spotFailed = true;
+            })
+            .finally(() => {
+              spotJob = null;
+              render();
+            });
+          return spotJob;
+        }
+
+        function history() {
+          if (historyJob) return historyJob;
+          historyBusy = true;
+          lastHistoryAttempt = Date.now();
+          historyJob = backfill(http, market, life.signal)
+            .then((result) => {
+              historyFailed = result.failed;
+              save();
+            })
+            .catch(() => {
+              historyFailed = true;
+            })
+            .finally(() => {
+              historyJob = null;
+              historyBusy = false;
+              render();
+            });
+          return historyJob;
+        }
+
+        async function refresh() {
+          try {
+            filename(location.search);
+          } catch {
+            await purchases();
+            return;
+          }
+          await Promise.all([purchases(), spot(), history()]);
+        }
+        el("refresh").onclick = refresh;
+        Object.assign(window, { refreshBitcoinDashboard: refresh });
+        el("manual-form").onsubmit = (e) => {
+          e.preventDefault();
+          const valid = amount(el("manual").value.trim().replace(",", "."));
+          if (!valid) {
+            put("manual-note", "Bitte einen positiven EUR-Kurs eingeben.");
+            return;
+          }
+          manual = Number(valid);
+          put("manual-note", "Manuelle Bewertung aktiv.");
+          render();
+        };
+        el("auto").onclick = () => {
+          manual = null;
+          put("manual-note", "Automatische Bewertung aktiv.");
+          render();
+          void spot();
+        };
+        function tick() {
+          if (document.hidden) return;
+          try {
+            filename(location.search);
+          } catch {
+            return;
+          }
+          if (renderDay !== today()) render();
+          if (Date.now() - lastSpotAttempt >= config.spotInterval) void spot();
+          if (
+            Date.now() - lastHistoryAttempt >=
+            (historyFailed ? 5 * 60_000 : config.historyInterval)
+          )
+            void history();
+        }
+        document.addEventListener("visibilitychange", tick);
+        window.addEventListener("online", () => {
+          if (!document.hidden) void refresh();
+        });
+        const timer = setInterval(tick, 15_000);
+        window.addEventListener("pagehide", (e) => {
+          if (!e.persisted) {
+            clearInterval(timer);
+            purchaseRequest?.abort();
+            life.abort();
+          }
+        });
+        showTable([]);
+        render();
+        void refresh();
+      }
+
+      start();
     </script>
   </body>
 </html>
